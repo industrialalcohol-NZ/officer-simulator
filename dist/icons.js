@@ -1,0 +1,33 @@
+const icons={
+radio:'<circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4m8.4 0a6 6 0 0 0 0-8.4M5 5a10 10 0 0 0 0 14m14 0a10 10 0 0 0 0-14"/>',
+log:'<path d="M3 11a9 9 0 1 1 2.4 7M3 4v7h6m3-4v5l3.5 2"/>',
+book:'<path d="M12 6C8 3 6 3 2 4v15q5-1 10 1 5-2 10-1V4q-5-1-10 2Zm0 0v14"/>',
+help:'<circle cx="12" cy="12" r="9.5"/><path d="M9 9c0-4.3 6.5-4.2 6.1 0-.2 2.5-3.1 2.2-3.1 5m0 3h.01"/>',
+settings:'<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.1"/><circle cx="15" cy="17" r="2.1"/>',
+select:'<path d="m5 12 5 5L20 6"/>',
+check:'<circle cx="12" cy="12" r="9.5"/><path d="m7.8 12 3 3 5.5-6"/>',
+stop:'<rect x="5" y="5" width="14" height="14" fill="currentColor" rx="2"/>',
+play:'<path d="M6 4.7Q6 3 7.8 4L20 11q1.5 1 0 2L7.8 20q-1.8 1-1.8-.7Z" fill="currentColor" stroke="none"/>',
+sound:'<path d="M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8m3-11q7 7 0 14"/>',
+pin:'<path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+clock:'<circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2"/>',
+crew:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20q0-6 7-6t7 6m0-15q5 3 0 6m2 4q4 1 4 5"/>',
+dice:'<rect x="3" y="3" width="18" height="18" rx="4" transform="rotate(15 12 12)"/><path stroke-width="3.2" d="M8.8 6.8h.01m3.2 5.2h.01m3.2 5.2h.01"/>',
+ fire:'<path d="M12 22a8 8 0 0 1-7-12q1 3 3 3c-1-6 5-6 4-11q6 4 4 10 2 0 3-3c3 7-1 13-7 13Z"/><path d="M12 22q-5-2 0-8 5 5 0 8Z"/>',
+ car:'<path d="m5 10 2-5h10l2 5 2 2v6H3v-6l2-2h14m-15 8v2h2v-2m12 0v2h2v-2M6 14h2m8 0h2"/>',
+ tree:'<path d="m12 2-6 8h3l-5 8h16l-5-8h3Zm0 16v4"/>',
+ haz:'<path d="M10.4 4a1.8 1.8 0 0 1 3.2 0l8 14q1.1 2.5-1.6 2.5H4q-2.7 0-1.6-2.5ZM12 9v4m0 3.6h.01"/>',
+ pulse:'<path d="M3 11C-1 4 8 0 12 6c5-6 13-2 9 5l-9 10-5-5M2 13h5l2-4 3 7 2-5 1 2h7"/>',
+ close:'<path d="M6 6l12 12M6 18 18 6"/>',
+ note:'<path d="M5 3h14v18H5ZM9 8h6m-6 4h6m-6 4h3"/>',
+ eye:'<path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/>',
+ bulb:'<path d="M9 21h6m-6-4c0-2-4-4-4-8a7 7 0 0 1 14 0c0 4-4 6-4 8Z"/>',
+ pause:'<path stroke-width="3.5" d="M8 5v14M16 5v14"/>',
+ down:'<path d="m6 9 6 6 6-6"/>',
+ focus:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/>',
+ lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
+ export:'<path d="M4 15v5h16v-5M12 3v12M7 11l5 5 5-5"/>',
+ mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1m-7 8v4m-3 0h6"/>'
+};
+const icon=(k,n=20)=>`<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${icons[k]||''}</svg>`;
+
