@@ -33,11 +33,15 @@ function startPage(){
  page='start';attempt=null;reviewing=null;slot=null;resetPage();drawLobby();
 }
 function houseLink(log=false){
- let active=false;try{active=!!JSON.parse(localStorage.getItem('firstDue.house.2')||'{}').active}catch{}
- return `<a class="house-open" href="house.html${log?'#log':''}"><div class="house-mini"></div>
- <span><b>${log?'Residential fire debriefs':'Residential fire simulator'}</b>
- <small>${log?'Review decisions and replay the incident.':'Four sector views, scene map, crew orders and optional mentoring.'}</small></span>
- <strong>${log?'View log':active?'Resume':'Open exercise'}</strong></a>`
+ return '<div class="firelinks">'+['residential','vegetation'].map((key,i)=>{
+  let active=false;
+  try{active=!!JSON.parse(localStorage.getItem('firstDue.'+key+'.3')||'{}').active}catch{}
+  const label=i?'Vegetation':'Residential';
+  return `<a class="house-open" href="house.html${i?'?scene=vegetation':''}${log?'#log':''}"><div class="house-mini ${i?'pasture':''}"></div>
+   <span><b>${label} fire ${log?'debriefs':'simulator'}</b>
+   <small>${log?'Review decisions and compare runs.':i?'Wind, terrain and a moving fire front.':'3D walk, crew orders and live water supply.'}</small></span>
+   <strong>${log?'View log':active?'Resume':'Open'}</strong></a>`
+ }).join('')+'</div>';
 }
 function drawLobby(){
  const s=calls[state.selected],a=state.active;

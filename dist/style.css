@@ -301,3 +301,6 @@ body:has(dialog[open]){overflow:hidden}
 .house-open b{font-size:1.125rem}.house-open small{font-size:.95rem;display:block;color:#c5d1dd}
 .house-open strong{margin-left:auto;color:var(--orange);flex:none}.house-mini{width:108px;height:60px;flex:none;background:url(art/elevations.webp) left top/200% 200%;border-radius:7px}
 @media(max-width:720px){.house-open{padding:12px;gap:10px}.house-mini{display:none}.house-open small{font-size:.84rem}.house-open b{font-size:1rem}.house-open strong{font-size:.9rem;max-width:72px}}
+.firelinks{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.firelinks .house-open{gap:12px}.house-mini.pasture{background:url(art/wild.webp) center / cover}
+@media(max-width:990px){.firelinks{grid-template-columns:1fr;gap:9px;margin-bottom:18px}.firelinks .house-open{margin:0}}

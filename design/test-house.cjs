@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
-const H=require('../dist/house-model.js');
+(async()=>{
+const H=(await import('../dist/core/incident.mjs')).simulator();
 const act=(s,kind,props={})=>H.act(s,{kind,...props});
 const wait=(s,ticks)=>act(s,'wait',{ticks});
 const task=(s,crew,task,num=1,limit=1,report=1)=>act(s,'order',{crew,task,num,limit,report});
@@ -90,3 +91,5 @@ for(const origin of H.rooms.slice(0,4))for(const door of ['Open','Ajar','Shut'])
  cases++;
 }
 console.log('Passed all house fire checks, including '+cases+' configuration combinations.');
+
+})().catch(error=>{console.error(error);process.exitCode=1});
