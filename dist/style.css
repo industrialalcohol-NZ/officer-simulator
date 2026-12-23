@@ -296,3 +296,8 @@ body:has(dialog[open]){overflow:hidden}
  .lobby .topline h1{letter-spacing:-.04em}
 }
 @media(max-width:350px){.rand{padding:0 9px}.rand svg{display:none}}
+.house-open{border-radius:13px;background:#1a252e;display:flex;align-items:center;text-decoration:none;gap:18px;border:1px solid #344855;padding:12px 18px 12px 12px;margin:0 0 20px;color:white}
+.house-open:hover{border-color:var(--orange)}
+.house-open b{font-size:1.125rem}.house-open small{font-size:.95rem;display:block;color:#c5d1dd}
+.house-open strong{margin-left:auto;color:var(--orange);flex:none}.house-mini{width:108px;height:60px;flex:none;background:url(art/elevations.webp) left top/200% 200%;border-radius:7px}
+@media(max-width:720px){.house-open{padding:12px;gap:10px}.house-mini{display:none}.house-open small{font-size:.84rem}.house-open b{font-size:1rem}.house-open strong{font-size:.9rem;max-width:72px}}

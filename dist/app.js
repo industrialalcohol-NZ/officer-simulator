@@ -32,10 +32,18 @@ function resetPage(){
 function startPage(){
  page='start';attempt=null;reviewing=null;slot=null;resetPage();drawLobby();
 }
+function houseLink(log=false){
+ let active=false;try{active=!!JSON.parse(localStorage.getItem('firstDue.house.2')||'{}').active}catch{}
+ return `<a class="house-open" href="house.html${log?'#log':''}"><div class="house-mini"></div>
+ <span><b>${log?'Residential fire debriefs':'Residential fire simulator'}</b>
+ <small>${log?'Review decisions and replay the incident.':'Four sector views, scene map, crew orders and optional mentoring.'}</small></span>
+ <strong>${log?'View log':active?'Resume':'Open exercise'}</strong></a>`
+}
 function drawLobby(){
  const s=calls[state.selected],a=state.active;
  root.innerHTML=`<div class="wrap lobby">
  <div class="topline"><h1>Station officer simulator</h1>${btn('random','<span>Random<span class="wideword"> turnout</span></span>','dice','soft rand','aria-label="Random turnout"')}</div>
+ ${houseLink()}
  ${!stored?tip('Storage unavailable.','Progress lasts for this tab only.','haz'):''}
  ${a?`<div class="resume"><div>${icon('pause')}<span><b>${calls[a.c].name}</b><small>${question(a).title} · Stage ${a.i+1} of ${phases.length}</small></span></div>${btn('resume','Resume','play','soft')}</div>`:''}
  <section class="hero" aria-label="Selected incident">
@@ -202,7 +210,7 @@ function showLog(){
  const a=state.active, h=state.history;
  let counts=phases.map((x,i)=>[x,h.slice(0,5).filter(a=>a.records[i].needs).length]).sort((a,b)=>b[1]-a[1]);
  root.innerHTML=`<div class="wrap limited"><div class="topline"><h1>Training log</h1>${btn('home','Simulator','radio')}</div>
- <p class="sub">${stored?'The last 30 debriefs are kept in this browser. Clearing browser data removes them.':'Browser storage is unavailable. Records last for this tab only.'}</p>
+ ${houseLink(true)}<p class="sub">${stored?'The last 30 debriefs are kept in this browser. Clearing browser data removes them.':'Browser storage is unavailable. Records last for this tab only.'}</p>
  ${a?`<div class="resume"><b>${calls[a.c].name} · ${question(a).title}</b>${btn('resume','Resume','play')}</div>`:''}
  ${counts[0][1]>1?tip('Recurring practice point.',`${counts[0][0]} came up for review in ${counts[0][1]} of your last ${Math.min(5,h.length)} calls.`,'focus'):''}
  ${h.length?`<div class="history">${h.map((a,i)=>`<button class="pastcall" data-do="review" data-id="${i}"><img src="art/${calls[a.c].id}.webp" alt=""><span><b>${calls[a.c].title}</b><small>${datestamp(a.ended)} · ${modeName(a.mode)}</small>${a.habit?`<small class="habitlog">${esc(a.habit)}</small>`:''}</span><span class="tag">${a.records.filter(r=>r.needs).length} to revisit</span></button>`).join('')}</div>`:
@@ -237,7 +245,7 @@ function help(){
  <h3>Speak first</h3><p>Say your decision and the reason for it. In <b>Free recall</b>, reveal the options when ready. <b>Guided</b> gives you prompts straight away. Both use the same incidents.</p>
  <h3>Work the incident</h3><p>Request reports, brief your crew and give a SITREP. Press <b>Read aloud</b> to hear updates at a comfortable speed. The simulated clock advances with events. Real work often happens in parallel.</p>
  <h3>Review and repeat</h3><p>Choices have scripted consequences. Compare spoken answers yourself and tick only the points you covered. Use your debrief to practise one decision again or try the other change in conditions.</p>
- <p>No microphone is used. Typed notes stay in this browser. Use fictional details only. Scene art is illustrative. Base decisions on the reports.</p>
+ <p>These stage drills use no microphone. The separate residential simulator offers optional voice input. Typed notes stay in this browser. Use fictional details only. Scene art is illustrative. Base decisions on the reports.</p>
  ${btn('settings','Training modes and audio','settings')} ${btn('sources','Sources','book','light')}`)
 }
 function settings(){
