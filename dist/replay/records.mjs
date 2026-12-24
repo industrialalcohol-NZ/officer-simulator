@@ -5,7 +5,7 @@ import {revision as suppression} from '../physics/suppression.mjs';
 import {revision as mentor} from '../mentor/feedback.mjs';
 import {catalogue} from '../equipment/catalogue.mjs';
 export const revisions=(s,scene)=>({
- app:'3.7.0',controller:'1.0',graphics:'1.0',replay:'1.0',mentor,hydraulics,suppression,
+ app:'3.7.1',controller:'1.0',graphics:'1.1',replay:'1.0',mentor,hydraulics,suppression,
  [s.wild?'vegetation':'structure']:s.wild?vegetation:structure,
  site:s.site.id+'@'+s.site.revision,scenario:scene.id+'@'+scene.revision,equipment:catalogue.revision,workflow:s.policy.revision
 });

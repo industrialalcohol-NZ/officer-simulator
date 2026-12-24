@@ -1,14 +1,28 @@
 import {sectors,restricted} from '../maps/sites.mjs';
+import {cameraSpace,focalRatio,nearPlane,plotPosition,spawn} from './walk.mjs';
 const round=n=>Math.round(n*100)/100;
-function vegetationView(s,num){
- const cells=s.world.cells.filter(c=>c.sector===num);
- const count=cells.filter(c=>c.burning).length,smoke=Math.max(...cells.map(c=>c.smoke));
+// A sector identifies a viewpoint and an area of responsibility. The flat
+// and uniformly sloping plots have no internal walls between sectors.
+function vegetationView(s,num,camera=spawn(s,num)){
+ const {site}=s,local=cameraSpace(site,camera);
+ const plot=[];
+ let count=0,smoke=0;
+ for(const c of s.world.cells){
+  const burnt=c.fuel<c.initial;
+  if(!c.burning&&!burnt&&c.smoke<=.08)continue;
+  const [side,,depth]=local(plotPosition(site,c.x,c.z));
+  if(depth<=nearPlane||Math.abs(side)>depth/(2*focalRatio)+site.cell*.45)continue;
+  const density=c.smoke>.08?c.smoke:0;
+  if(c.burning)count++;
+  smoke=Math.max(smoke,density);
+  // Copy values at observation time so later spread cannot change a past view.
+  plot.push([c.x,c.z,c.burning?1:0,density,burnt]);
+ }
  const blocked=restricted(s.cfg,num);
  const info=(count?(count>9?'A continuous flame front is visible.':'Patches of flame showing.'):'No visible burning.')+
-   (smoke>.52?' Dense smoke.':smoke>.08?' Light smoke.':'')+
+   (smoke>.52?' Dense smoke.':smoke?' Light smoke.':'')+
    (s.world.escaped?' Fire has reached the boundary.': '')+(blocked?' Access restricted.':'');
- return {t:s.t,num,wind:s.wind,level:0,blocked,info,
-  plot:cells.map(c=>[c.x,c.z,c.burning?1:0,round(c.smoke),c.fuel<c.initial]),sky:smoke};
+ return {t:s.t,num,wind:s.wind,level:0,blocked,info,plot,sky:smoke};
 }
 export function observation(s,num){
  if(s.wild)return vegetationView(s,num);
@@ -33,7 +47,7 @@ export function observation(s,num){
 // sector check until the officer actually reaches that sector.
 export function walkView(s){
  const obs=s.views[s.place-1];
- if(s.wild)return obs;
+ if(s.wild)return vegetationView(s,s.place,s.camera);
  const {x,z}=s.camera;
  const edges={};
  for(const [i,d] of [z-s.site.depth/2,-x-s.site.width/2,-z-s.site.depth/2,x-s.site.width/2].entries()){

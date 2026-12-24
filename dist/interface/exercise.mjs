@@ -82,7 +82,7 @@ function home(){
  <nav class="scenechoose" aria-label="Fire simulator"><a aria-current="${!wild}" href="house.html">${icon('fire',18)} Residential</a><a aria-current="${wild}" href="house.html?scene=vegetation">${icon('tree',18)} Vegetation</a></nav>
  ${db.active?`<div class="resume"><div>${icon('pause')}<span><b>Exercise in progress</b><small>${esc(db.active.cfg.site)} · ${db.active.inputs.length} recorded actions</small></span></div>${b('resume','Resume','play','primary')}</div>`:''}
  <div class="cover"><canvas id="hero" aria-label="Example of the street view" width="836" height="470"></canvas>
- <div class="covercopy">${cap('Station officer exercise · v3.7','radio')}<h1>${title}</h1>
+ <div class="covercopy">${cap('Station officer exercise · v3.7.1','radio')}<h1>${title}</h1>
  <p>${wild?'Read the wind and terrain, track a moving fire front and manage limited water.':'Walk around the house in 3D, direct your crews and see the effect of each decision.'}</p>
  ${row(b('start','Receive turnout','play','primary big'),b('blind','Surprise me','dice','soft big'))}
  </div></div>
@@ -177,7 +177,7 @@ function live(){
  renderLive(true)
 }
 function viewport(force){
- let o=s.views[view-1],r=s.reports[view-1],here=view===s.place;
+ let o=walking&&wild?walkView(s):s.views[view-1],r=s.reports[view-1],here=view===s.place;
  let target=$('#viewport');
  if(!target)return;
  const caption=map?'Scene map':walking?'3D walk':'Sector '+view+' · '+H.sectors[view-1];
@@ -207,7 +207,7 @@ function viewport(force){
  ${Object.entries(s.marks).map(([n,m])=>m?'<p>S'+n+' · '+esc(m)+'</p>':'').join('')}`:
  `<div class="wx">${ico('wind',s.cfg.speed==='Calm'?'Calm':s.cfg.speed+' from '+s.wind)}${ico('eye',s.cfg.sky)}
  ${ico('clock',here?'Now':active?'Report · '+age(r.t):o?age(o.t):'Unseen')}</div>
- ${active?'<p><b class="reportlabel">Radio · '+r.who+' · '+H.clock(s,r.t)+'</b> '+r.info+'</p>':o?'<p>'+o.info+'</p>':''}
+ ${active?'<p><b class="reportlabel">Radio · '+r.who+' · '+H.clock(s,r.t)+'</b> '+r.info+'</p>':o?'<p id="viewInfo">'+o.info+'</p>':''}
  ${s.marks[view]?'<p class="amber">Marked · '+esc(s.marks[view])+'</p>':''}`)+
  (!here?row(b('walk','Walk to S'+view+' · '+sec+'s','pin'),b('observe','Request report','radio','light')):'')
 }
@@ -221,7 +221,13 @@ function move3(action){
  if(view!==old||s.t!==t){
   for(const b of document.querySelectorAll('.vtab'))b.setAttribute('aria-pressed',Number(b.dataset.val)===view);
   renderLive(false);saveActive();
- }else if(++checkpoint%16===0)saveActive();
+ }else{
+  if(wild){
+   const caption=$('#viewInfo'),info=walkView(s).info;
+   if(caption&&caption.textContent!==info)caption.textContent=info;
+  }
+  if(++checkpoint%16===0)saveActive();
+ }
 }
 function job(c){
  const j=c.job;if(!j)return 'Available';
@@ -513,7 +519,7 @@ document.addEventListener('change',e=>{
  }
  if(t.id==='pace'){db.pace=+t.value;paceNote();persist()}
  if(t.id==='level'){db.cfg.level=t.value;persist()}
- 
+
  if(t.id==='spot'){spot=t.value;$('.chart').querySelector('svg').outerHTML=HouseArt.map(s,spot)}
  if(t.id==='task'||t.id==='crew')orderWarning()
 });

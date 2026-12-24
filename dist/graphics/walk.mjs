@@ -1,24 +1,24 @@
 // Lightweight perspective renderer. Geometry is in world metres. Clip polygons
 // against the near plane before projection. No simulation updates in draw().
 import {vehicleX} from '../maps/sites.mjs';
-import {spawn} from '../core/walk.mjs';
+import {cameraSpace,focalRatio,nearPlane,plotPosition,spawn} from '../core/walk.mjs';
 const tau=Math.PI*2;
 const azimuth=['N','NE','E','SE','S','SW','W','NW'];
 const wave=n=>Math.sin(n*45.37)*.5+.5;
 
 export function frame(canvas,scene,obs,camera,t,art){
  const g=canvas.getContext('2d'),{site}=scene,{width:W,height:H}=canvas;
- const {x:cx,z:cz,yaw:a}=camera,cs=Math.cos(a),sn=Math.sin(a),f=W*.53;
+ const {x:cx,z:cz,yaw:a}=camera,cs=Math.cos(a),sn=Math.sin(a),f=W*focalRatio;
  const h=Number(scene.cfg.start.slice(0,2))+Number(scene.cfg.start.slice(3))/60+obs.t/360;
  const night=h%24<6||h%24>=20;
  const mid=H*(site.wild?.51:.57);
  const dx=site.width/2,dz=site.depth/2;
  const elev=(x,z)=>site.wild?-site.slope*z:0;
  const eye=elev(cx,cz)+(site.wild?2.3:1.67);
- const local=([x,y,z])=>[(x-cx)*cs+(z-cz)*sn,y-eye+elev(x,z),(x-cx)*sn-(z-cz)*cs];
+ const local=cameraSpace(site,camera);
  const project=([x,y,z])=>[W/2+x*f/z,mid-y*f/z,f/z];
  function point(x,y,z){
-  const v=local([x,y,z]);return v[2]>.16?project(v):null;
+  const v=local([x,y,z]);return v[2]>nearPlane?project(v):null;
  }
  function poly(points,colour,stroke){
   const q=points.map(local),out=[];
@@ -167,33 +167,42 @@ export function frame(canvas,scene,obs,camera,t,art){
   for(let i=0;i<site.grid**2;i++){
    const x=i%site.grid,z=Math.floor(i/site.grid);
    if(x===site.track&&z>=site.grid/2)continue;
-   const X=(x+.5)*site.cell-dx,Z=(z+.5)*site.cell-dz;
-   const p=point(X,0,Z);if(p&&p[0]>-100&&p[0]<W+100)terrain.push({p,X,Z,i});
+   const [X,,Z]=plotPosition(site,x,z);
+   const p=point(X,0,Z);if(p&&p[0]>-100&&p[0]<W+100)terrain.push({p,i});
   }
   const lookup=new Map(obs.plot.map(v=>[v[1]*site.grid+v[0],v]));
-  for(const {p:[x,y,k],i,X,Z} of terrain.sort((a,b)=>a.p[2]-b.p[2])){
+  for(const {p:[x,y,k],i} of terrain.sort((a,b)=>a.p[2]-b.p[2])){
    const c=lookup.get(i),bush=scene.terrain[i];
    for(let j=0;j<5;j++){
     g.fillStyle=c?.[4]?'#373b32':bush?['#535f35','#5e7447','#697841'][j%3]:['#b9a05e','#bfa769','#9b884d'][j%3];
     g.beginPath();g.ellipse(x+k*(wave(j*46+i)-.5)*3,y-k*.27,k*.85,k*(c?.[4]?.2:bush?.79:.36),0,0,tau);g.fill();
    }
-   if(c&&(c[2]||c[3]>.13))firefx(X,.4,Z,c[2],c[3],3.6);
+  }
+  // Smoke can drift over the bare track. It is independent of plant geometry.
+  for(const [x,z,flame,smoke] of obs.plot){
+   if(!flame&&!smoke)continue;
+   const [X,,Z]=plotPosition(site,x,z);
+   firefx(X,.4,Z,flame,smoke,site.cell*.9);
   }
  }
  if(cz>dz)roadItems();
  if(night||scene.cfg.sky!=='Fine'){g.fillStyle=night?'#001633a8':scene.cfg.sky==='Mist'?'#ccd6dd50':'#2132552d';g.fillRect(0,0,W,H)}
  const drift=((obs.wind==='W'?1:obs.wind==='E'?-1:0)*cs+(obs.wind==='N'?1:obs.wind==='S'?-1:0)*sn)*(scene.cfg.speed==='Calm'?0:scene.cfg.speed==='Strong'?1:.48);
- const ordered=sprites.sort((a,b)=>a.p[2]-b.p[2]).slice(-40);
- let count=0;
- for(const {p:[x,y,k],flame,smoke,wide} of ordered){
+ // Budget detailed particles, never the presence of an observed fire.
+ const ordered=sprites.sort((a,b)=>a.p[2]-b.p[2]);
+ const detailedFlames=new Set(ordered.filter(v=>v.flame>.12).slice(-6));
+ const plumeStride=Math.max(1,Math.ceil(ordered.filter(v=>v.smoke>.06).length/10));
+ let count=0,smokeIndex=0;
+ for(const sprite of ordered){
+  const {p:[x,y,k],flame,smoke,wide}=sprite;
   const w=Math.min(440,k*wide);
   if(smoke>.06){
-   if(!site.wild||count%4===0)art.plume(g,t+count,x,y-w*.53,smoke,drift,flame>.24||smoke>.44,k<22);
+   if(!site.wild||smokeIndex++%plumeStride===0)art.plume(g,t+count,x,y-w*.53,smoke,drift,flame>.24||smoke>.44,k<22);
    else art.haze(g,x,y-w,w,w*1.8,'67,68,69',smoke*.8);
   }
   if(flame>.12){
    art.haze(g,x,y-w*.38,w*1.2,w,'255,121,32',.45);
-   if(!site.wild||count>=ordered.length-6)art.flames(g,x-w*.5,y,w,w*1.48,flame,t+count*.23);
+   if(!site.wild||detailedFlames.has(sprite))art.flames(g,x-w*.5,y,w,w*1.48,flame,t+count*.23);
    else for(let j=0;j<7;j++){
     const k=wave(count+j*15+t*1.7);
     art.haze(g,x+w*(j-3)*.105,y-w*.22,w*.14,w*(.21+.51*k),'255,'+Math.floor(105+105*k)+',22',.96);
@@ -256,7 +265,7 @@ export function mount(canvas,get,art,send){
   }
   if(!dirty&&(reduced||!live)&&drawn===o.t)return;
   const p=manual?scene.camera:spawn(scene,o.num);
-  frame(canvas,scene,manual?get()[1]:o,p,reduced||!live?1:ms/1000,art);
+  frame(canvas,scene,manual&&dirty?get()[1]:o,p,reduced||!live?1:ms/1000,art);
   if(compass)compass.textContent='S'+scene.place+' · '+azimuth[(Math.round(p.yaw*8/tau)%8+8)%8];
   drawn=o.t;dirty=false;
  }

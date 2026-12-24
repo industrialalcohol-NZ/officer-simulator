@@ -61,8 +61,9 @@ function note(s,from,msg,urgent=false){
 function once(s,id,fn){if(!s.flags[id]){s.flags[id]=true;fn()}}
 function see(s,num,who='',announce=true){
  const o=observation(s,num);s.knownDamage=Math.max(s.knownDamage,o.level);
- if(who){s.reports[num-1]={t:s.t,who,info:o.info};if(announce)note(s,who,'Sector '+num+'. '+o.info)}
- else {s.views[num-1]=o;if(announce)note(s,'Officer','Sector '+num+'. '+o.info)}
+ if(who)s.reports[num-1]={t:s.t,who,info:o.info};
+ else s.views[num-1]=o;
+ if(announce)note(s,who||'Officer',(wild?'View from Sector ':'Sector ')+num+'. '+o.info);
  if(o.level)once(s,'damage'+o.level,()=>{note(s,'Safety',o.level===2?'Partial collapse reported. Crew locations need checking.':'Visible roof deformation reported. Review crew locations.',true);invalidate(s,'damage')});
  if(num===4&&s.neighbour)once(s,'neighbour',()=>{note(s,'Sector 4','Fire reported at the neighbouring eaves.',true);invalidate(s,'exposure')});
 }
@@ -160,7 +161,7 @@ function advance(s,ticks){
     }
    });
    const old=s.views[s.place-1];if(!s.walking)see(s,s.place,'',false);
-   if(old&&old.info!==s.views[s.place-1].info)note(s,'Officer','Sector '+s.place+' changed. '+s.views[s.place-1].info);
+   if(old&&old.info!==s.views[s.place-1].info)note(s,'Officer',(wild?'View from Sector ':'Sector ')+s.place+' changed. '+s.views[s.place-1].info);
    if(wasBurning&&!isBurning(s)&&!s.world.escaped&&s.crew.some(c=>c.job?.task==='attack'))note(s,'Crew update','No flame visible at our line. Check remaining sectors and residual heat.');
   }
   monitor(s);

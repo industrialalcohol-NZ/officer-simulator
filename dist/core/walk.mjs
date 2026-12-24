@@ -1,4 +1,15 @@
 import {sectorAt,vehicleX,restricted} from '../maps/sites.mjs';
+// Shared by sector observations and the perspective renderer. Positions
+// are in metres. The focal length is expressed as a fraction of canvas width.
+export const focalRatio=.53,nearPlane=.16;
+export function cameraSpace(site,camera){
+ const {x:cx,z:cz,yaw}=camera,cs=Math.cos(yaw),sn=Math.sin(yaw);
+ const slope=site.wild?site.slope:0,eye=site.wild?2.3:1.67;
+ return ([x,y,z])=>[(x-cx)*cs+(z-cz)*sn,y-eye-slope*(z-cz),(x-cx)*sn-(z-cz)*cs];
+}
+export function plotPosition(site,x,z){
+ return [(x+.5)*site.cell-site.width/2,0,(z+.5)*site.cell-site.depth/2];
+}
 export function spawn(s,num){
  const [x,z]=s.site.spots[num-1];
  return {x,z,yaw:Math.atan2(-x,z),stride:0};
