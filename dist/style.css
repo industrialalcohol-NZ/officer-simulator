@@ -99,9 +99,6 @@ nav{height:100%;gap:32px}
 .sceneinfo{position:sticky;top:22px}
 .incident,.decision,.revhead,.reviewlist,.empty,.pastcall,.recap{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .decision{padding:clamp(22px,2.4vw,32px);background:#151a20;outline:none;scroll-margin:20px}
-.sceneart{position:relative}
-.sceneart img{width:100%;height:clamp(135px,14vw,198px);object-fit:cover;object-position:center 56%}
-.sceneart span{font-size:.78rem;position:absolute;right:12px;bottom:10px;background:#080e16cc;border-radius:5px;color:#dae2ea;padding:3px 7px}
 .update{padding:clamp(21px,2.2vw,28px)}
 .urgent,.hold .eyebrow,.missed{color:#ff9a6e}
 .time{font-size:.975rem;letter-spacing:.035em;font-variant-numeric:tabular-nums}
@@ -254,7 +251,7 @@ body:has(dialog[open]){overflow:hidden}
  .runhead h1{font-size:1.85rem;margin-bottom:5px}.address{font-size:.9rem}
  .barline{margin-bottom:17px;gap:4px}.barline span{height:4px}
  .workspace{display:flex;flex-direction:column;gap:14px}.sceneinfo,.decision{width:100%}
- .sceneart img{height:135px}.lead{margin-top:10px}.extra{font-size:.98rem;margin-top:10px}
+ .lead{margin-top:10px}.extra{font-size:.98rem;margin-top:10px}
  .mini{margin-top:12px;padding-top:4px}.compact,.resume .soft{min-height:42px;padding:0 12px;font-size:.9rem}
  .decision{padding:19px}.decision h2{font-size:1.38rem;margin:10px 0 15px}
  .write{margin-top:14px}.choice,.checklist label{padding:13px;gap:11px}

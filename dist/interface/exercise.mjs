@@ -81,8 +81,8 @@ function home(){
  root.innerHTML=`<div class="landing">
  <nav class="scenechoose" aria-label="Fire simulator"><a aria-current="${!wild}" href="house.html">${icon('fire',18)} Residential</a><a aria-current="${wild}" href="house.html?scene=vegetation">${icon('tree',18)} Vegetation</a></nav>
  ${db.active?`<div class="resume"><div>${icon('pause')}<span><b>Exercise in progress</b><small>${esc(db.active.cfg.site)} · ${db.active.inputs.length} recorded actions</small></span></div>${b('resume','Resume','play','primary')}</div>`:''}
- <div class="cover"><canvas id="hero" aria-label="Example of the street view" width="836" height="470"></canvas>
- <div class="covercopy">${cap('Station officer exercise · v3.7.1','radio')}<h1>${title}</h1>
+ <div class="cover">${ResponseView.cover('cover-bay')}
+ <div class="covercopy">${cap('On station · v3.8','bay')}<h1>${title}</h1>
  <p>${wild?'Read the wind and terrain, track a moving fire front and manage limited water.':'Walk around the house in 3D, direct your crews and see the effect of each decision.'}</p>
  ${row(b('start','Receive turnout','play','primary big'),b('blind','Surprise me','dice','soft big'))}
  </div></div>
@@ -99,9 +99,7 @@ function home(){
  <div class="smallinfo">${icon('dice',18)} Surprise me hides all incident settings until the debrief. Clock and mentor preferences stay as selected.</div>
  <div class="smallinfo limits">${icon('book',18)}<span>Fictional exercise. Estimated fire behaviour and flows. Use current FENZ training for operational decisions.</span>${wild?'':'<a href="v2.html">Previous version & saves</a>'}</div>
  ${!storage?hint('Storage unavailable. Progress stays in this tab only.'):''}</div>`;
- paceNote();const sample=H.create({...H.defaults,start:'19:20',origin:wild?'Roadside':'Lounge',wind:'W'});H.act(sample,{kind:'mobile'});const v=H.observation(sample,1);
- if(wild)mount($('#hero'),()=>[sample,v,true],HouseArt);
- else HouseArt.animate($('#hero'),()=>[v,sample,true]);
+ paceNote();
 }
 function paceNote(){const e=$('#paceinfo');if(e)e.textContent=(!db.pace?'Actions advance the clock. Take time to think.':'Time runs continuously on scene until paused.')+(db.mentor?' Mentor gives feedback after decisions.':' Feedback waits for the debrief.')}
 function config(){
@@ -137,26 +135,23 @@ function enter(rec){
 function controls(){
  return '<div class="runtools">'+b('timeline','Log','log','light')+b('mentor','Mentor <i></i>','','mentog','',`aria-pressed="${s.mentor}"`)+'</div>'
 }
-function top(title){
- return `<div class="runbar"><div><div class="hc">${esc(s.site.street)}</div><h1>${title}</h1></div>
- <div class="timebox">${icon('clock',19)}<time id="ctime">${H.clock(s)}</time></div>${controls()}</div>`
+function top(){
+ const context=s.phase==='scene'?esc(s.site.street):title;
+ return ResponseView.header(s.phase,context,H.clock(s),controls())
 }
 function draw(){
  if(s.phase==='done')return finish();
  if(s.phase==='scene')return live();
  const first=s.phase==='turnout';
- root.innerHTML=top(first?'Turnout':'En route')+`<div class="board"><div>
- <section class="card call">${cap(first?'FireCom · Turnout message':'FireCom · Approach','radio')}
- <h2>${esc(s.site.address)}</h2><p>${esc(first?s.dispatch:s.log.at(-1).msg)}</p>
- ${row(b('read','Listen','sound','light'),first?b('premap',map?'Hide map':'Scene map','map','light'):'')}</section>
- ${!first||map?`<div class="card chart">${HouseArt.map(s,spot)}${hint('Schematic only. North is up. H marks a mapped hydrant. Water flow is unconfirmed.')}</div>`:''}
- <div class="wx">${weather()}</div></div>
+ const locationView=ResponseView.dispatch(s.phase,H.clock(s),s.wild,s.cfg.sky,
+  esc(s.site.address),esc(first?s.dispatch:s.log.at(-1).msg),b('read','Listen','sound','light'),weather());
+ root.innerHTML=top()+`<div class="board">${locationView}
  <div><div id="mentorzone">${feedback()}</div>
  <form class="card prep" data-form="${first?'mobile':'arrive'}">
  ${first?`<h2>Brief your crew</h2><p>${s.cfg.crew}. Driver and ${s.cfg.crew.endsWith('5')?'two pairs':'one pair'} available. The second pump is due about ${s.cfg.support} after you.</p>
  ${memo('brief','Your turnout brief','Say it aloud or note your first priorities…')}
  ${voice('brief')}${tick('checked','I checked crew capability and briefed the crew.')}${tick('extra','Request an additional pump now.')}
- ${submit('Make mobile','radio')}`:`<h2>Position the first pump</h2><p>Give your driver a position. Consider access, a way out and the next appliance.</p>
+ ${submit('K1 · Make mobile','radio')}`:`<h2>Position the first pump</h2><p>Give your driver a position. Consider access, a way out and the next appliance.</p>
  ${select('spot','Pump position',choices(['Near side','Drive','Far side']),spot)}
  ${s.extra?'':tick('extra','Request an additional pump on approach.')}
  ${submit('Arrive on scene','pin')}`}</form></div></div>`
@@ -172,7 +167,7 @@ function feedback(){
 
 function age(t){return s.t===t?'Just now':H.duration(s.t-t)+' ago'}
 function live(){
- root.innerHTML=top(title)+
+ root.innerHTML=top()+
  '<div id="urgent" aria-live="assertive"></div><div class="board"><div class="visual"><section class="card sceneview" id="viewport"></section><div id="lastmsg" aria-live="polite"></div></div><div class="desk"><div id="mentorzone" aria-live="polite"></div><section class="card instruments"><div id="tabs"></div><div id="command"></div></section></div></div><div id="clocktray"></div>';
  renderLive(true)
 }
@@ -462,7 +457,7 @@ function fork(i){
 }
 function guide(){
  panel(title+' practice',`<h3>Take command</h3>
- <p>Receive a turnout, brief your crew and select a pump position. Surprise me hides all starting settings until debrief. In setup, customise and lock particular conditions for a focused drill.</p>
+ <p>Brief the crew in the appliance bay. Select K1 to respond. Tap the cab tablet or Scene map to review access and choose a pump position. Arrive on scene opens the sector views. Surprise me hides all starting settings until debrief. In setup, customise and lock particular conditions for a focused drill.</p>
  <h3>On scene</h3><p>Use the four sectors and map. Only your current view is live. A walk takes time. A crew report updates the written evidence. Tap a crew to brief it or replace its task. Reassign or withdraw a committed line when you no longer need it.</p>
  <p>Use Radio for arrival, SITREPs and resources. Command records your plan and risk reviews. Close lets you arrange final checks, hand over or end with outstanding actions.</p>
  <h3>Clock and coaching</h3><p>Action time advances on orders, movement and waits. Tap the clock setting below the scene for continuous time or to pause it. Hiding the app pauses the live clock. Mentor comments follow your decisions. They never block a choice.</p>
@@ -520,7 +515,7 @@ document.addEventListener('change',e=>{
  if(t.id==='pace'){db.pace=+t.value;paceNote();persist()}
  if(t.id==='level'){db.cfg.level=t.value;persist()}
 
- if(t.id==='spot'){spot=t.value;$('.chart').querySelector('svg').outerHTML=HouseArt.map(s,spot)}
+ if(t.id==='spot')spot=t.value;
  if(t.id==='task'||t.id==='crew')orderWarning()
 });
 let held=0,suppressClick=0;
@@ -553,8 +548,13 @@ document.addEventListener('click',e=>{
  }
  case 'reset':$('#scenario').value='';for(const [p,x] of Object.entries(H.defaults)){$('#'+(p==='start'?'start':'opt'+p)).value=x;modal.querySelector('[name=lock'+p+']').checked=false}return;
  case 'dismiss':return close();
- case 'premap':{let f=$('form[data-form=mobile]'),v=f?Object.fromEntries(new FormData(f)):null;map=!map;draw();if(v){$('#brief').value=v.brief;$('#checked').checked=!!v.checked;$('#extra').checked=!!v.extra}return}
- case 'spot':spot=v;if($('#spot')){$('#spot').value=v;$('.chart').querySelector('svg').outerHTML=HouseArt.map(s,spot)}return;
+ case 'premap':
+  return panel('Scene map',ResponseView.mapPanel(s.phase,HouseArt.map(s,spot),spot),'',true);
+ case 'spot':
+  spot=v;
+  if($('#spot'))$('#spot').value=spot;
+  ResponseView.updateMap(modal,HouseArt.map(s,spot),spot);
+  return;
  case 'read':return say(s.log.at(-1).msg);
  case 'timeline':return panel('Incident log',logList(s.log.slice().reverse()));
  case 'mentor':H.act(s,{kind:'mentor',on:!s.mentor});saveActive();coachOff=s.feedback.length-1;el.setAttribute('aria-pressed',s.mentor);$('#mentorzone').innerHTML='';return toast('Mentor '+(s.mentor?'on. Feedback follows your next decision.':'off. Review decisions at debrief.'));

@@ -1,4 +1,4 @@
-# First Due 3.7.1 · Maintenance and model notes
+# First Due 3.8 · Maintenance and model notes
 
 ## Module boundaries
 
@@ -15,10 +15,11 @@ All runtime paths below are relative to `dist/`. The project is one static appli
 | `physics/` | Hydraulic network, spray distribution, evaporation, compartment fire and vegetation solvers. No policy, browser, difficulty or mentor imports |
 | `workflows/FENZ/` | Exercise rules, briefing and handover forms, report assessment, review triggers and feedback |
 | `mentor/feedback.mjs` | First independent actions, correction, coaching history and prompt visibility |
+| `locations.js`, `locations.css` | Shared bay and cab illustrations, location headings and pre-arrival map controls. The clock, weather and incident type determine the cab view. The live scene takes over at arrival. |
 | `graphics/` | Fixed illustrations, schematic map and software-projected 3D exterior. Reads only. The controller accepts user movement separately |
 | `interface/` | Browser controls, spoken order parser, clock scheduling, local persistence, review and graphs |
 | `replay/records.mjs` | Version manifest, chronological inputs, snapshots, run compatibility and comparison |
-| `v2/` | Frozen original residential scripts for previous saves. Keep edits for new work outside this directory |
+| `v2/` | Original residential engine for previous saves. The interface uses the shared location views. Keep the model and replay format frozen. |
 
 The controller takes ten-second steps. Each step applies scheduled changes, resolves active water deliveries, advances the selected world, updates crew tasks and information, evaluates the workflow and records a snapshot. Changing a policy can legitimately change future user decisions. Given the same physical inputs, the solver output should stay the same. A crew eligibility rule can change which inputs are actually executed.
 
@@ -47,6 +48,7 @@ Increment the affected revision whenever behaviour or data changes. The compatib
 - **Suppression** partitions available mass between fuel, droplets and bypass by range, pattern, wind and obstruction. Wetting changes the fuel response. Available thermal energy limits evaporation. Spray entrainment changes mixing. Target selection within a sector and deposition efficiency are approximations. There is no detailed nozzle, glass penetration or droplet trajectory calculation.
 - **Structure** uses one-second substeps, upper and lower temperatures, soot, vapour, an estimated layer height, a room-average oxygen balance, fuel-limited growth and transfer through connected rooms. Exposure can initiate secondary fire, window failure, reignition and loss of structural integrity. These are illustrative correlations. There is no structural analysis, combustion chemistry, CFD or tenability model.
 - **Vegetation** uses 400 cells of 4 m per side. Available fuel, cover, fine fuel moisture, slope, rain and wind affect neighbour ignition. Cells consume fuel and retain heat, smoke and applied water. Modelled intensity uses heat yield, fuel per area and forward rate. Plumes and fire effects are illustrative. Spotting, crown fires, regional weather forecasts and off-map spread are outside this model. Crossing the boundary keeps the fire-control check open.
+- **Before arrival** the bay and officer’s seat are illustrations. The roads are fictional. Daylight runs from 06:00 to 19:59 on the exercise clock. The windscreen reflects the weather setting. The dashboard tablet opens the same schematic map as the station view. Choosing a spot is provisional until arrival. No sector observation is recorded by opening the map.
 - **Presentation** uses separate sector observations and a first-person exterior camera. The map is schematic. Walking cannot enter the building or burning plot. A radio report leaves the visual observation at its previous time. On the flat and uniformly sloping vegetation maps, observations and drawing share the same camera projection. Flames and drifting smoke can be visible across sector boundaries. Seeing them does not count as visiting another viewpoint or change where a crew applies water. The renderer does not trace occlusion by individual plants or measure smoke concentration.
 - **Difficulty** selects complications. Easy has no scheduled disruption, Medium introduces a wind or access change and Hard adds a supply interruption if connected. A hard search can escalate to a Mayday under adverse conditions. The same fire equations apply at all levels. Severe starting conditions can still overwhelm a crew on Easy.
 

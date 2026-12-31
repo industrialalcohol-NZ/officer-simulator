@@ -51,9 +51,9 @@ function drawLobby(){
  ${!stored?tip('Storage unavailable.','Progress lasts for this tab only.','haz'):''}
  ${a?`<div class="resume"><div>${icon('pause')}<span><b>${calls[a.c].name}</b><small>${question(a).title} · Stage ${a.i+1} of ${phases.length}</small></span></div>${btn('resume','Resume','play','soft')}</div>`:''}
  <section class="hero" aria-label="Selected incident">
- <img class="hero-art" src="art/${s.id}.webp" alt="">
+ ${ResponseView.cover('hero-art')}
  <div class="hero-content">
- <div class="eyebrow orange">${icon('radio',21)} Turnout message</div>
+ <div class="eyebrow orange">${icon('radio',21)} On station · Turnout message</div>
  <h2>${s.title}</h2>
  <div class="meta">${meta('pin',s.place)}${meta('clock',s.time)}</div>
  <p>${s.dispatch}</p>
@@ -92,10 +92,9 @@ function logText(a,until=a.i){
 }
 function left(a,q){
  const s=calls[a.c];
- let showArt=a.i>=3&&a.i<8;
  return `<aside class="sceneinfo">
  <div class="incident">
- ${showArt?`<div class="sceneart"><img src="art/${s.id}.webp" alt=""><span>Scenario illustration</span></div>`:''}
+ ${ResponseView.drill(a.i,s.id,q.time)}
  <div class="update">
  <div class="infoheader"><span class="eyebrow ${a.i===7?'urgent':'orange'}">${icon(a.i===7?'haz':'radio',19)}${q.from}</span><span class="time">${q.time}</span></div>
  <p class="lead">${q.info}</p>${q.extra?`<p class="extra">${q.extra}</p>`:''}
@@ -155,7 +154,7 @@ function right(a,q){
  const done=q.i===10||a.drill;
  return `<div id="decision" class="decision" tabindex="-1">
  ${comp?compare(q,d):show?feedback(a,q,d,idx):questionArea(a,q,d)}
- ${comp||show?show&&!q.options[idx].ok?btn('retry','Try again','log','primary block'):q.i===3&&d.traffic?.at(-1)!==traffic[a.c][1]?'':btn('next',done?a.drill?'Finish practice':'View debrief':'Continue',done?'check':'play','primary block'):''}
+ ${comp||show?show&&!q.options[idx].ok?btn('retry','Try again','log','primary block'):q.i===3&&d.traffic?.at(-1)!==traffic[a.c][1]?'':btn('next',done?a.drill?'Finish practice':'View debrief':a.i===0?'K1 · Make mobile':'Continue',done?'check':a.i===0?'radio':'play','primary block'):''}
  </div>`
 }
 function exercise(){
