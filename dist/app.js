@@ -55,8 +55,8 @@ function drawLobby(){
  <div class="hero-content">
  <div class="eyebrow orange">${icon('radio',21)} On station · Turnout message</div>
  <h2>${s.title}</h2>
- <div class="meta">${meta('pin',s.place)}${meta('clock',s.time)}</div>
- <p>${s.dispatch}</p>
+ <div class="meta">${meta('clock',s.time)}${meta('appliance',turnoutLines(s)[0])}</div>
+ <p>${s.place} · XStr ${turnoutLines(s)[3].slice(5)}<br>${s.dispatch}</p>
  <div class="controls">${btn('start','Start simulation','play','primary big') + listen('turnout','Play turnout')}</div>
  </div>
  </section>
@@ -94,15 +94,15 @@ function left(a,q){
  const s=calls[a.c];
  return `<aside class="sceneinfo">
  <div class="incident">
- ${ResponseView.drill(a.i,s.id,q.time)}
+ ${ResponseView.drill(a.i,s.id,q.time,true)}
  <div class="update">
  <div class="infoheader"><span class="eyebrow ${a.i===7?'urgent':'orange'}">${icon(a.i===7?'haz':'radio',19)}${q.from}</span><span class="time">${q.time}</span></div>
- <p class="lead">${q.info}</p>${q.extra?`<p class="extra">${q.extra}</p>`:''}
+ ${a.i===0?'<div class="turnout-slip">'+turnoutLines(s).map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>':'<p class="lead">'+q.info+'</p>'}${q.extra?`<p class="extra">${q.extra}</p>`:''}
  <div class="mini">${listen('event','Read aloud') + (a.i?btn('timeline','Incident log','log','light'):btn('guide','Reference','book','light'))}</div></div></div>
  </aside>`
 }
 function field(a,q){
- let d=a.draft, text=q.i===6||q.i===9?'Your message':q.i===0?'Your crew brief':'Your reasoning';
+ let d=a.draft, text=q.i===6||q.i===9?'Your message':q.i===0?'Your turnout decisions':'Your reasoning';
  if(q.plan)return `<div class="plan">${['Aim','Strategy','Tactics','Tasking'].map((label,i)=>`<label>${label}<textarea rows="${i===3?2:1}" maxlength="600" data-plan="${i}" placeholder="${a.mode==='guided'?['What outcome?','What approach?','How will it be achieved?','Who, where, limits and report back?'][i]:'Optional'}">${esc(d.plan[i])}</textarea></label>`).join('')}</div>`;
  return `<label class="write"><span>${text} <em>Optional</em></span><textarea maxlength="1600" rows="${[0,6,9].includes(a.i)?3:2}" data-note placeholder="Speak aloud or type here…">${esc(d.note)}</textarea></label>`;
 }
@@ -265,7 +265,7 @@ function guide(){
  ${fold('Size-up and escalation','Observe the whole incident where safe. Use other viewpoints when access is limited. Gather and verify information, identify hazards and anticipate escalation. What could get worse, how bad could that be, and what will you need?<br><br>For a building, number sides clockwise from the front. Sector 1 front, 2 left as you face the building, 3 rear, 4 right. Check people, access, water and utilities.<br><br>M1 TM §§3.2.6–17 · IRG pp. 2, 6.')}
  ${fold('Dynamic risk assessment','What can be saved? Identify objectives and hazards. Weigh likelihood and consequence. Select and assess a strategy, apply controls, communicate and task. Reassess and record changes. Withhold or stop unsafe work. Check Safety Officer appointment requirements in IS1 POP pp. 4–5.')}
  ${fold('Plan and task','<b>Aim</b> · Intended outcome.<br><b>Strategy</b> · Overall approach within your capacity.<br><b>Tactics</b> · The actions that make it work.<br><b>Tasking</b> · Who does what, where, limits, hazards and what to report back. Ask for confirmation.<br><br>SO Incident Ground Supervision pp. 10–14.')}
- ${fold('Radio and handover','<b>SHURTS</b> · Incident ground or handover. Size-up, Hazards, Using, Requirements, Tactics, Structure.<br><br><b>HAULET</b> · FireCom property SITREP. Height, Area, Used as, Location of fire, Equipment in use, Tactical mode.<br><br><b>CAN</b> · Sector update. Conditions, Actions, Needs.<br><br><b>CHAT</b> · Clinical handover. Chief complaint, History, Assessment, Treatment.<br><br>IRG pp. 4, 31.')}
+ ${fold('Radio and handover','In this exercise begin FireCom SITREPs with the OIC’s rank and surname. Include address or Safe Forward Point changes. The standard live exercise allows up to 5 minutes after arrival, then up to 30 minutes between reports. Reassess significant changes sooner.<br><br><b>SHURTS</b> · Incident ground or handover. Size-up, Hazards, Using, Requirements, Tactics, Structure.<br><br><b>HAULET</b> · FireCom property SITREP. Height, Area, Used as, Location of fire, Equipment in use, Tactical mode.<br><br><b>CAN</b> · Sector update. Conditions, Actions, Needs.<br><br><b>CHAT</b> · Clinical handover. Chief complaint, History, Assessment, Treatment.<br><br>IRG pp. 4, 31.')}
  ${fold('Fire, vegetation and hazmat','<b>RECEO</b> · Risk to life, Exposures, Containment, Extinguishment, Overhaul.<br><br><b>BSAHF</b> · Building, Smoke, Air track, Heat, Flame.<br><br><b>LACES</b> · Lookouts, Awareness and anchor points, Communications, Escape routes, Safety zones. Confirm more than one suitable escape route and safety zone.<br><br><b>RICIMD</b> · Risk to life, Isolate, Contain, Identify, Make safe, Decontaminate. Consider urgent decon early.<br><br>IS1 GD pp. 5–6.')}
  ${fold('Make safe and close','Check what is still hazardous, who may be exposed, what needs to stay in place, and who accepts responsibility. Preserve evidence and make the necessary notifications. Confirm and record handover, security and rechecks. Report actual resource status. Address exposure, decon, readiness, welfare and lessons.<br><br>M1 TM §4.5 · IRG pp. 69–74 · IS1 SOPa pp. 2–3.')}
  ${btn('sources','View training sources','book','soft')}`)
@@ -387,4 +387,3 @@ function riskPanel(a,d){
  <label class="write"><span>Updated risk assessment <em>Optional</em></span>
  <textarea rows="3" maxlength="900" data-risk placeholder="Hazard, likelihood and consequence, controls, who checks and when…">${esc(d.risk)}</textarea></label></div>`;
 }
-

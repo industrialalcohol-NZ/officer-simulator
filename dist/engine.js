@@ -1,6 +1,15 @@
 // Scenario engine. Simulated time advances by event, never by reading speed.
 const phases=['Turnout','En route','Positioning','Arrival','Size-up','Action plan','Situation report','Reassessment','Make safe','Handover','Crew readiness'];
-const clocks=[[0,3,7,8,9,12,15,19,48,77,85],[0,3,8,9,10,14,19,22,46,58,63],[0,5,13,14,16,29,41,54,180,247,254],[0,4,9,10,13,25,37,42,95,126,139],[0,2,5,6,7,9,10,11,23,30,36]];
+// The first look starts the arrival clock. Later scenes are time jumps in these short drills.
+const clocks=[[0,3,7,8,9,11,12,19,48,77,85],[0,3,8,9,10,12,13,22,46,58,63],[0,5,13,14,15,17,18,54,180,247,254],[0,4,9,10,11,13,14,42,95,126,139],[0,2,5,6,7,9,10,11,23,30,36]];
+const turnoutLines=s=>{
+ const [attached,type,cross]={
+  home:['771  757','Structure fire','Tui Road'],crash:['771  Rescue 1','MVA','Wharf Lane'],
+  wild:['771  Rural 1','Vegetation fire','Valley Road'],spill:['771','Hazardous materials','Orchard Road'],
+  medical:['771','Medical response','Hall Lane']
+ }[s.id];
+ return [attached,type,s.place,'XStr '+cross,s.dispatch];
+};
 const arrivalCodes={K55:'Special service',K66:'Non-property fire',K77:'Nothing showing',K88:'Small property fire',K99:'Property fire well involved'};
 const hints=[
  'What is confirmed? Who is coming? What can your crew do, and what needs passing on immediately?',
@@ -20,25 +29,25 @@ function atTime(a,i){
  return [Math.floor(v/60)%24,v%60].map(x=>String(x).padStart(2,'0')).join(':')
 }
 function question(a,i=a.i){
- const s=calls[a.c],early=a.path===0,unit='Exercise Pump One';
+ const s=calls[a.c],early=a.path===0;
  let e={title:phases[i],i,time:atTime(a,i),hint:hints[i],ref:s.refs,from:'Crew update',kind:'pick'};
  const stage=(from,info,q,ref)=>Object.assign(e,{from,info,q,ref:ref||e.ref});
  function choice(from,info,arr,ref){stage(from,info,arr[0],ref);e.options=arr.slice(1).map(([label,reason],j)=>({label,reason,ok:j===0}));}
  function talk(from,info,q,checks,sample,ref){stage(from,info,q,ref);Object.assign(e,{kind:'talk',checks,sample})}
  switch(i){
  case 0:
- talk('FireCom · Turnout',unit+'. '+s.place+'. '+s.dispatch,'What do you say and do before you roll?',
- ['Confirm the call, exact location, approach and known uncertainties.','Check crew numbers, capability, PPE and safe travel readiness.','Allocate early roles, confirm responding status and support. Ask for a read-back.',s.brief],null,'IRG p. 2 · IS1 SOPa pp. 1–2 · SO Incident Ground Supervision p. 22');
+ talk('FireCom · Turnout',turnoutLines(s).join('\n'),'What do you say and do before you roll?',
+ ['Check attached appliances, extra needs and which vehicles can be crewed.','Select PPE and extra equipment. Consider specialist skills and local knowledge.','Check the route with the driver, blocked roads and access to the incident.',s.brief],null,'IRG p. 2 · IS1 SOPa pp. 1–2 · SO Incident Ground Supervision p. 22');
  e.extra=s.crew;break;
  case 1:
  stage('FireCom · Update',s.route,'When will you arrange support?','IRG p. 2 · M1 TM §§3.2.15–17, 4.6');
- e.prompt=s.request[0];e.kind='path';e.options=[{label:s.request[1],reason:'Request made. '+(a.c===4?'The warden confirms they are heading to meet ambulance.':'FireCom confirms the request is being actioned. Count resources as available only once they report ready.'),ok:true},{label:s.request[2],reason:s.wait,ok:true}];break;
+ e.extra='Confirm the call, address and approach with the crew. Check plans and water, then brief roles and equipment.';e.prompt=s.request[0];e.kind='path';e.options=[{label:s.request[1],reason:'Request made. '+(a.c===4?'The warden confirms they are heading to meet ambulance.':'FireCom confirms the request is being actioned. Count resources as available only once they report ready.'),ok:true},{label:s.request[2],reason:s.wait,ok:true}];break;
  case 2:
  choice('Driver · Approaching',s.approach,s.park);break;
  case 3:
  stage('First view',s.arrival,'What arrival status do you send?',
  'IRG pp. 2, 6 · Exercise codes from the supplied November 2024 guide');
- e.kind='code';e.options=Object.entries(arrivalCodes).map(([label,value])=>({label,value,ok:label===s.k,reason:(label===s.k?label+' means '+value.toLowerCase()+'. '+s.send:label+' indicates “'+value.toLowerCase()+'”. That does not match the confirmed scene. Check the latest report, then try again.')}));e.extra='Urgent actions and messages take priority. For this exercise give the code alongside them.';break;
+ e.kind='code';e.options=Object.entries(arrivalCodes).map(([label,value])=>({label,value,ok:label===s.k,reason:(label===s.k?label+' means '+value.toLowerCase()+'. '+s.send:label+' indicates “'+value.toLowerCase()+'”. That does not match the confirmed scene. Check the latest report, then try again.')}));e.extra='Pass urgent needs first. Give the crew initial tasks, limits and a regroup point from the cab.';break;
  case 4:
  choice('Incident ground','You are managing the first response. Immediate warnings and support requests are out. '+(['One person is still unaccounted for.','You are coordinating traffic protection.','Police are checking the homes.','Responders are holding upwind.','The trained team is providing care.'][a.c])+' Gather information without delaying urgent action.',s.size,'M1 TM §§3.2.6–17 · IS1 SOPa p. 2 · '+s.refs);
  e.views=s.observations;break;
@@ -46,9 +55,17 @@ function question(a,i=a.i){
  choice('Resources · '+(early?'Early request':'Arrival plan'),s.plan,s.tactics||(early?s.earlyTask:s.lateTask),'SO Incident Ground Supervision pp. 10–14 · IS1 SOPa p. 2 · '+s.refs);
  e.extra=s.support[a.path];e.plan=s.aim;break;
  case 6:
- e.title=s.audience?'Clinical handover':'Situation report';
- talk(s.audience?'Ambulance · Handover':'FireCom · SITREP',s.sit,s.audience?'What would you tell the ambulance clinician?':'Send your situation report to FireCom.',s.radio,s.example,'IRG pp. 2, 4'+(s.audience?', 31':'')+' · SO Incident Ground Supervision p. 22');
- e.hint=s.audience?'CHAT — chief complaint, history, assessment, treatment. Confirm transfer.':a.c===0?'HAULET — height, area, use, location of fire, equipment in use and tactical mode. Add urgent needs.':'Give the confirmed situation, hazards, actions, resources needed and safe approach. Keep it short.';break;
+ e.title=s.audience?'SITREP and clinical handover':'Situation report';
+ talk('FireCom · SITREP',s.sit,s.audience?'Give a FireCom SITREP, then a separate handover to Ambulance.':'Send your situation report to FireCom.',
+  ['Open with the OIC’s rank and surname.',...s.radio,'Correct the address and update the Safe Forward Point if needed.'],s.example,
+  'IRG pp. 2, 4'+(s.audience?', 31':'')+' · SO Incident Ground Supervision p. 22');
+ e.hint='Begin with rank and surname. '+[
+  'HAULET · Height, area, use, location of fire, equipment and tactical mode.',
+  'Describe the crash, number of patients, status of each and entrapment or self-extrication.',
+  'Area, vegetation, fuel and terrain, location, equipment and tactical mode.',
+  'Describe the release, exposure, controls and needs.',
+  'Age, sex, assessed status (0–4) and chief complaint. Say unknown if uncertain. Use CHAT separately with Ambulance.'
+ ][a.c];break;
  case 7:
  const change=s.changes[a.variant];
  choice('Conditions changed',change[0],change.slice(1),'IS1 SOPa pp. 2–3 · IS1 GD pp. 3–4 · '+s.refs);break;
@@ -111,10 +128,9 @@ function audioKey(c,kind,a,idx){
 }
 function textForSound(c,kind,a,idx){
  const s=calls[c];
- if(kind==='turnout')return 'Exercise only. FireCom to Exercise Pump One. '+s.title+'. '+s.place+'. '+s.dispatch;
+ if(kind==='turnout')return 'Exercise only. '+turnoutLines(s).join('. ');
  const q=question(a);
  if(kind==='view')return q.views[idx].join('. ');
  if(kind==='sample')return q.sample;
  return [q.from+'.',q.info,q.extra,q.q].filter(Boolean).join(' ');
 }
-

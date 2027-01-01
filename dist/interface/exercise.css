@@ -42,3 +42,30 @@ fieldset legend{padding:0 4px;color:var(--teal)}
  .viewactions button.soft{padding:0 9px}.viewactions svg{display:none}
  .vhead h2{font-size:1.02rem}.vhead{padding:12px}
 }
+
+/* Radio, command and crew briefing. */
+.radio-clock,.units>div{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+.radio-clock{background:#152732;color:#a6e6f1;border:1px solid #315363;border-radius:12px;margin-bottom:.75rem;width:100%;padding:13px 16px;font-size:1rem}
+button.radio-clock:hover{border-color:currentColor}
+.radio-clock strong{font-variant-numeric:tabular-nums}
+.radio-clock.near{background:#36271f;color:#ffc5a1;border-color:#975a3b}
+.locations{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.45rem .85rem;align-items:baseline;margin:.8rem 0;line-height:1.35}
+.locations dt,.units span{color:#bccde0;font-size:.94rem}
+.locations dd{margin:0;overflow-wrap:anywhere}
+.opsbox,.extra-fields[open]{display:grid;gap:12px}
+.extra-fields summary{cursor:pointer;color:var(--teal);font-weight:bold;padding:.5rem 0}
+.units>div{padding:.38rem 0;border-bottom:1px solid #354350}
+.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:10px}
+#panel .opsbox .action{min-height:44px}
+#panel .action:disabled{color:var(--teal);cursor:default}
+#panel [hidden]{display:none!important}
+.bulletin p,.rev p,.coach p,.inside p,#obs p{overflow-wrap:anywhere;white-space:pre-line}
+#panel .fld, .prep .fld{font-size:1rem}
+#command .action[data-run=position], #command .action[data-run=support]{color:#ffac84}
+#panel .htick{min-height:34px}
+@media(max-width:550px){
+ #panel fieldset.opsbox .grid,.totals,.prep .grid{grid-template-columns:minmax(0,1fr)}
+ #panel .inside{padding:16px;gap:13px}
+ .radio-clock{font-size:.95rem}
+ .radio-clock .soft{width:100%}
+}

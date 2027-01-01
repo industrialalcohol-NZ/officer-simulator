@@ -24,12 +24,14 @@ for(const [c,s] of calls.entries()){
  }
 }
 try{
+ let rendered=0;
  for(let [file,text] of files){
+ if(process.argv.includes('--workflow')&&!/-(call|[0136]|6-sample)$/.test(file))continue;
  const input=path.join(dir,'message.txt');
  fs.writeFileSync(input,text);
  const opts=['-nostdin','-loglevel','error','-y','-f','lavfi','-i','flite=voice=slt:textfile='+input,'-af','highpass=f=100,lowpass=f=6300,acompressor=threshold=-22dB:ratio=2:attack=6:release=80:makeup=1.7,alimiter=limit=0.9:latency=1,apad=pad_dur=0.15','-ac','1','-ar','16000','-codec:a','libmp3lame','-b:a','40k','dist/sound/'+file+'.mp3'];
  cp.execFileSync('ffmpeg',opts);
+ rendered++;
  }
- console.log(files.size+' narration clips rendered.');
+ console.log(rendered+' narration clips rendered.');
 }finally{fs.rmSync(dir,{recursive:true,force:true})}
-

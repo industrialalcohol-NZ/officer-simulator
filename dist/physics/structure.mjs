@@ -102,7 +102,7 @@ export function evolve(w,site,weather,streams,seconds){
   w.damage=clamp(w.damage+stress/555,1.2);
   if(w.damage>=1&&!w.failed){w.failed=true;report(at,'Partial roof failure')}
   const exposed=Math.max(...site.exposure.map(i=>w.rooms[i].vent?w.rooms[i].hrr:0));
-  w.exposure=clamp(w.exposure+Math.max(0,exposed-1670)/950000*(wind==='W'?1+ms*.11:1)-.00035-cover.fuel*.013);
+  w.exposure=clamp(w.exposure+Math.max(0,exposed-1670)/950000*(wind===(site.exposureSector===2?'E':'W')?1+ms*.11:1)-.00035-cover.fuel*.013);
   if(w.exposure>=1&&!w.neighbour){w.neighbour=true;report(at,'Fire reached the neighbouring eaves')}
   if(cover.fuel&&w.neighbour&&w.exposure<.1){w.neighbour=false;report(at,'Neighbouring eaves protected')}
  }

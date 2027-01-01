@@ -37,11 +37,11 @@ export function observation(s,num){
    return side+' window, '+a+'.';
  }).join(' ');
  if(level)info+=level===2?' Part of the roof has fallen.':' Roof line visibly sagging.';
- if(num===4)info+=s.neighbour?' Fire at neighbouring eaves.':s.exposure>.4?' Heat affecting next door.':' Close exposure on this side.';
+ if(num===s.site.exposureSector)info+=s.neighbour?' Fire at neighbouring eaves.':s.exposure>.4?' Heat affecting next door.':' Close exposure on this side.';
  if(blocked)info+=' '+s.cfg.access+'. View from boundary only.';
  const sky=Math.max(0,...s.rooms.map(r=>r.vent?r.smoke*.55:0));
  if(sky>.21 && win.every(w=>w.m<.09))info+=' Smoke rising beyond the roof.';
- return {t:s.t,num,win,level,wind:s.wind,sky,info,blocked,neighbour:num===4&&s.neighbour};
+ return {t:s.t,num,win,level,wind:s.wind,sky,info,blocked,neighbour:num===s.site.exposureSector&&s.neighbour};
 }
 // The live walker may see a second wall around a corner. Do not mark a full
 // sector check until the officer actually reaches that sector.

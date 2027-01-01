@@ -7,9 +7,9 @@ const calls=[
  crew:'Your pump has a driver and two BA wearers with you. A second pump is responding. No one has spoken to the occupants yet.',
  brief:'Prepare for a possible rescue and confirm BA capability. Pass the life risk to FireCom as a priority now.',
  route:'FireCom has acknowledged the report of a possible occupant. The caller can see flames and a neighbour trying to reach the house. A westerly is pushing smoke towards the next property.',
- request:['An additional pump for BA and water supply','Ask for the additional pump on approach. Confirm ambulance response.','Confirm ambulance response and check the existing attendance. Revisit the extra pump on first sight.'],
+ request:['Working fire with a person reported','Transmit second alarm now. Confirm ambulance response and any specific additional needs.','Confirm ambulance and existing attendance. Defer escalation to first sight.'],
  support:['The extra pump has reached the safe forward point. The second pump is already on site. The extra crew is available for a water supply assignment.','The additional pump is still coming. The second pump is here. A sustained supply is not yet confirmed.'],
- wait:'You have a possible rescue, fire spread and limited hands. Early reinforcement gives you more options. FireCom will receive your additional pump request on arrival in this branch.',
+ wait:'You have a possible rescue, fire spread and limited hands. Early reinforcement gives you more options. On this run a second alarm is sent on arrival. Review whether the earlier report already justified it.',
  approach:'The right end of the house is alight. The roof is venting flame. A service drop crosses the drive. The street narrows past the property. Your driver needs a position.',
  park:['Where do you put the first pump?',
  ['Keep clear on the approach side, outside collapse risk. Leave frontage and exit free.','You can see the address without trapping the pump. Confirm safe distances, water access and a route for the next crews.'],
@@ -39,7 +39,7 @@ const calls=[
  refs:'IRG pp. 2, 4, 6, 51, 66, 69 · E3-2 RG pp. 18–23 · IS1 GD pp. 4–6',
  sit:'You now have a confirmed supply and one exterior line protecting the neighbouring house. The building is a 16 by 10 metre home on one level. Flame is still visible at the right and rear. Everyone is accounted for.',
  radio:['Include height, approximate footprint and use.','Locate the fire and describe equipment actually working.','State the tactical mode, current life risk and any outstanding needs.'],
- example:'FireCom, Exercise Pump One. Single-storey dwelling, about 16 by 10 metres. Fire in right and rear rooms, through roof. One line working, defensive exterior exposure protection. All occupants accounted for. Roof collapse risk. Confirm power company attending.',
+ example:'Station Officer Taylor. Single storey, approximately 16 by 10 metres, residential dwelling. Fire in right and rear rooms, through roof. One line working, defensive exterior exposure protection. All occupants accounted for. Roof collapse risk. Confirm power company attending.',
  changes:[
  ['The crew protecting the exposure reports a wall bowing towards them. The line is still effective.','What do you do about their position?',
  ['Withdraw, account for crews and extend the exclusion area now.','Pass the warning to every affected crew, verify withdrawal and account for people. Reassess the exposure from a safer position. Record the change.'],
@@ -96,9 +96,9 @@ const calls=[
  ['Follow a slow vehicle past the bend so a firefighter can reach the car between traffic movements.','A gap in passing traffic is temporary and gives no reliable protection.']],
  aim:['Protect everyone and enable safe patient care and release.','Secure the road and vehicles, then coordinate rescue and ambulance.','Traffic protection, vehicle hazard control and a planned patient pathway.','Rescue lead, prepare stabilisation and report when protected access and vehicle controls are confirmed. Hold if either changes.'],
  refs:'IRG pp. 2, 4, 35–36 · IS1 GD pp. 3–4 · FENZ moving vehicles safety reminder',
- sit:'Both approaches are now protected. The vehicles have been identified and secured. Ambulance is with one trapped driver. The second patient is in the protected area. Police hold the road.',
- radio:['Give the location, vehicles, confirmed patient count and entrapment.','State road and vehicle controls, who is working and the patient plan.','Cover support, access, remaining needs and who controls the road.'],
- example:'FireCom, Exercise Pump One. Two-car crash on Harbour Bend Road. Two patients, one trapped. Police have the road closed both ways. Vehicles secured, rescue preparing release with ambulance. Keep the near approach clear for transport. No additional resource requested at present.',
+ sit:'Both approaches are now protected. The vehicles have been identified and secured. Ambulance reports two patients. The trapped driver is status two. The other driver self-extricated and is status four. Police hold the road.',
+ radio:['Describe the crash and count. Pair each status with trapped or self-extricated.','State road and vehicle controls, who is working and the patient plan.','Cover support, access, remaining needs and who controls the road.'],
+ example:'Station Officer Taylor. Two-car crash on Harbour Bend Road. Two patients. Driver status two, trapped. Second driver status four, self-extricated. Police have the road closed both ways. Vehicles secured, rescue preparing release with ambulance. Keep the near approach clear for transport. No additional resource requested at present.',
  changes:[
  ['The lookout reports a ute has broken through traffic control and is heading towards the work area.','What is your immediate direction?',
  ['Warn all teams. Stop exposed work, move to refuge and account for crews.','Communicate the hazard to all agencies. Reassess patient protection and the traffic plan before restarting.'],
@@ -155,9 +155,9 @@ const calls=[
  ['Use the pump to tow the farm tank outlet clear while the crew holds the flank.','This removes crew support and assumes a damaged system can be made safe in time.']],
  aim:['Protect people and keep the fire away from homes.','Contain from a secure anchor with adequate water and escape options.','Work a safe flank as conditions permit, with a weather and spot-fire lookout.','Rural lead, verify LACES with the crew and report position, water and wind changes. Hold clear of the gully. Confirm back.'],
  refs:'IRG pp. 2, 5, 55 · IS1 GD p. 5 · SO Specific Incidents, module 4',
- sit:'Water is now being supplied by tanker. The rural team reports a secure flank and a lookout on the road. About two hectares are burning uphill. Police have confirmed both homes are clear.',
- radio:['Identify location, extent, fuel, spread and the threat to homes.','Report verified life risk, control measures and crew positions.','Confirm staging, water, resource needs and what will prompt an update.'],
- example:'FireCom, Exercise Pump One. About two hectares of grass and scrub burning uphill towards Ridge Track. Both homes evacuated, no structures alight. Rural crew on the anchored flank with lookout and tanker supply. Stage at Gate 2. Request an updated wind forecast.',
+ sit:'Water is now being supplied by tanker. The rural team reports one low-pressure line on an anchored flank in defensive mode. A lookout is on the road. About two hectares of grass and scrub are burning up a steep slope. Police have confirmed both homes are clear.',
+ radio:['Give the area, vegetation, fuel, terrain and location. Include working equipment and tactical mode.','Report verified life risk, control measures and crew positions.','Confirm staging, water, resource needs and what will prompt an update.'],
+ example:'Station Officer Taylor. About two hectares of grass and scrub on a steep slope, spreading uphill towards Ridge Track. One low-pressure line, tanker supply, defensive mode. Both homes clear. Lookout on the road. Stage at Gate 2. Request an updated wind forecast.',
  changes:[
  ['The lookout sees fire across one escape route. The second route is still clear.','What do you tell the flank crew?',
  ['Warn and withdraw via the safe route. Account for everyone and restore LACES.','The escape plan has degraded. Ensure the route is still safe, confirm everyone reaches safety, and update the plan and log.'],
@@ -216,7 +216,7 @@ const calls=[
  refs:'IRG pp. 20, 24–26 · SO Specific Incidents pp. 9–10 · IS1 POP pp. 4–5 · IS1 GD p. 5',
  sit:'The hazmat team has now arrived. One worker is in a managed decon pathway with ambulance. Isolation and weather monitoring are in place. Identity remains unconfirmed. Council support is needed for the stream.',
  radio:['Describe the release and exposed people without guessing the substance.','Explain zones, wind, controlled approach and decon arrangements.','Report deployed resources, monitoring and environmental support needed.'],
- example:'FireCom, Exercise Pump One. Unidentified drum release, loading bay. All staff accounted for, one symptomatic worker in decon with ambulance support. East gate isolated. Approach from west only via staging. Hazmat team monitoring. Request council support for possible stream impact.',
+ example:'Station Officer Taylor. Unidentified drum release, loading bay. All staff accounted for, one symptomatic worker in decon with ambulance support. East gate isolated. Approach from west only via staging. Hazmat team monitoring. Request council support for possible stream impact.',
  changes:[
  ['The wind turns towards the clean rendezvous. Staff report irritation near the previous boundary.','What changes first?',
  ['Warn, relocate safely and account for people. Recheck boundaries and exposures.','Do not move through the plume. Maintain separation for potentially exposed people. Reassess staging, decon and clinical needs.'],
@@ -273,9 +273,9 @@ const calls=[
  ['Ask the clinician to manage family and access as well as monitoring the patient.','This risks a gap in patient assessment. Use the warden for the access problem.']],
  aim:['Maintain safe, dignified care and enable ambulance transfer.','Coordinate trained patient care with scene safety, access and privacy.','Maintain the care area and a clear route, with a concise clinical handover.','Warden, keep the side route clear and meet ambulance. Confirm when they reach you. Report any blockage.'],
  refs:'IRG pp. 2, 4, 31 · Medical Co-response Reference Guide, primary survey · IS1 GD p. 4',
- sit:'Ambulance is now with you. The care lead reports an adult collapsed while standing. A witness saw the full event. The patient responds to voice. The team has monitored the patient. No other treatment is reported.',
- audience:'ambulance',radio:['State the presenting problem and known history or witness information.','Describe the observed assessment and any change, without guessing a diagnosis.','Specify care given, clarify unknowns and confirm acceptance of care.'],
- example:'One adult collapsed while standing. A witness is here. Further history is unconfirmed. Responds to voice and has been monitored by our team. No other treatment reported. Our care lead has the observations for you. Please confirm when you have taken over.',
+ sit:'Ambulance is now with you. The care lead reports a 62-year-old woman, assessed status two, who collapsed while standing. A witness saw the full event. The patient responds to voice. The team has monitored the patient. No other treatment is reported.',
+ audience:'ambulance',radio:['Report age, sex, assessed status and chief complaint to FireCom. Omit patient names.','For the separate ambulance handover, state the presenting problem and known history or witness information.','Describe the observed assessment and any change, without guessing a diagnosis.','Specify care given, clarify unknowns and confirm acceptance of care.'],
+ example:'Station Officer Taylor. One patient, 62 years, female, status two, collapse. Separate handover to ambulance. The patient collapsed while standing. A witness is here. Further history is unconfirmed. Responds to voice and has been monitored by our team. No other treatment reported. Our care lead has the observations for you. Please confirm when you have taken over.',
  changes:[
  ['During transfer, a distressed spectator starts threatening responders and blocks the side path. The threat is immediate.','What is your command priority?',
  ['Warn both teams, disengage to safety and request Police urgently.','Do not confront the person. Communicate the threat and refuge to everyone affected. Reassess jointly before returning.'],
@@ -296,4 +296,3 @@ const calls=[
  welfare:'A firefighter who knows the family is unusually quiet. The medical kit has been used.',
  restore:'Offer a private check-in and follow-up. Address infection control, clinical waste and exposures. Check and restock the kit and AED.'
 }];
-

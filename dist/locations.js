@@ -51,16 +51,16 @@ const ResponseView=(()=>{
    </div>
    <div class="call">
     <div class="between"><div class="hc">${icon('radio',18)}FireCom · ${first?'Turnout':'Approach'}</div>${listen}</div>
-    <h2>${address}</h2><p>${message}</p>
+    ${first&&message.includes('\n')?'<div class="turnout-slip">'+message.split('\n').map(line=>'<span>'+line+'</span>').join('')+'</div>':'<h2>'+address+'</h2><p>'+message+'</p>'}
     <div class="wx">${conditions}</div>
    </div>
   </section>`;
  }
- function drill(i,id,clock){
+ function drill(i,id,clock,firstLook=false){
   // Arrival is the first sight of the incident. Once the incident is under
   // control, don't present the original fire as a current observation.
   if(i>=8)return '';
-  const phase=i===0?'turnout':i<3?'route':'scene';
+  const phase=i===0?'turnout':i<(firstLook?2:3)?'route':'scene';
   const rural=['crash','wild','spill'].includes(id);
   const art=phase==='scene'?`<img src="art/${id}.webp" alt="Incident illustration">`:
    picture(phase,clock,rural,id==='crash'?'Rain':'Fine');

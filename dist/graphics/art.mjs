@@ -102,7 +102,7 @@ function draw(canvas,o,s,t){
   }
   if(f>.64&&v)flames(g,cx-w*.45,y+53,w*.85,137,f,t+1.5)
  });
- if(o.neighbour)flames(g,718,437,110,238,.86,t);
+ if(o.neighbour)flames(g,num===2?8:718,437,110,238,.86,t);
  if(sky==='Mist'){g.fillStyle='#d4dce750';g.fillRect(0,0,836,470)}
  if(sky==='Rain'){g.strokeStyle='#c8e1fa6a';g.lineWidth=1.15;g.beginPath();for(let j=0;j<162;j++){
    let x=(j*53.351+838+t*80*drift)%838,y=(j*123.47+640*t)%500;g.moveTo(x,y);g.lineTo(x+3*drift,y+15)
@@ -128,7 +128,7 @@ function map(s,sel,zoom=1){
   const r=House.latest(s,n),col=s.place===n?'#ff7847':r?'#8ae2cb':'#f0f5f7';
   return `<g class="hit" transform="translate(${x},${y})" role="button" tabindex="0" data-run="sector" data-val="${n}" aria-label="Sector ${n} ${House.sectors[n-1]}">
   <rect x="-54" y="-26" width="108" height="52" fill="#14222e" stroke="${col}" stroke-width="${sel===n?5:2}" rx="12"/>
-  <text fill="${col}" y="7">S${n} ${s.marks[n]?'⚠':s.place===n?'•':r?'✓':''}</text></g>`
+  <text fill="${col}" y="7">S${n} ${s.marks[n]?'⚠':s.place===n?'•':r?'·':''}</text></g>`
  };
  const trees=[[70,60,52],[131,123,23],[105,260,36],[66,322,55],[621,40,24],[532,55,37],[742,59,55],[696,355,35],[746,310,47],[214,75,24]];
  return `<svg viewBox="0 0 780 500" class="siteplan" style="width:${zoom*100}%" role="group" aria-label="Scene map with north at top">
@@ -142,7 +142,7 @@ function map(s,sel,zoom=1){
  <path d="M${245+14*s.site.track} 210v105" stroke="#d3bd95" stroke-width="11"/>
  <text x="385" y="157">${s.site.width} m block</text>
  <text x="385" y="192">${s.site.slope?'Rises north':'Flat pasture'}</text>
- <text x="385" y="255">Farm track</text>`:` <rect x="-103" y="100" width="178" height="144" fill="#55636c"/><rect x="645" y="116" width="213" height="161" fill="#627179"/><text x="712" y="206">No. ${s.site.number+2}</text>
+ <text x="385" y="255">Farm track</text>`:` <rect x="-103" y="100" width="178" height="144" fill="#55636c"/><rect x="645" y="116" width="213" height="161" fill="#627179"/><text x="${s.site.exposureSector===2?40:712}" y="206">No. ${s.site.number+(s.site.exposureSector===2?-2:2)}</text>
  <rect x="255" y="118" width="282" height="194" fill="#14271f77"/><rect x="244" y="106" width="282" height="194" fill="#748494"/><rect x="244" y="106" width="282" height="194" fill="url(#tiles)"/>
  <path fill="#10223340" d="M244 106L334 201H436L526 106V300L436 201H334L244 300Z"/><path fill="none" d="M244 106L334 201H436L526 106M244 300L334 201H436L526 300" stroke="#bac7d4" stroke-width="3"/>
  <rect x="302" y="172" width="163" height="61" rx="6" fill="#25333e"/><text x="383" y="196">No. ${s.site.number}</text><text x="383" y="220" style="font-size:18px">${s.site.width} × ${s.site.depth} m</text>
@@ -151,7 +151,7 @@ function map(s,sel,zoom=1){
  ${s.office.cordon?'<rect x="150" y="36" width="470" height="350" fill="none" stroke-dasharray="15 8" stroke="#ffd15f" stroke-width="4"/>':''}
  <circle cx="200" cy="391" r="15" fill="#d8be5d"/><text x="200" y="399" style="fill:#1b282b">H</text>
  ${scene?spots.map(([x,y],i)=>pin(i+1,x,y)).join(''):''}
- ${scene?s.crew.map((c,j)=>c.job&&c.place?`<g transform="translate(${spots[c.place-1][0]-48+j*24},${spots[c.place-1][1]+33})"><circle r="13" fill="#102333" stroke="#64deea"/><text y="7" style="font-size:17px">${['D','1','2','3','S'][j]}</text></g>`:'').join(''):''}
+ ${scene?s.crew.map((c,j)=>c.job&&c.place?`<g transform="translate(${spots[c.place-1][0]-48+j*24},${spots[c.place-1][1]+33})"><circle r="13" fill="#102333" stroke="#64deea"/><text y="7" style="font-size:17px">${(j?j:'D')}</text></g>`:'').join(''):''}
  <text x="388" y="493" style="font-size:18px">${s.site.street.toUpperCase()}</text>
  ${pump?`<g transform="translate(${pump},440)"><rect x="-54" y="-17" width="108" height="35" fill="#ba302b" stroke="#f99d7e" stroke-width="2" rx="5"/><path stroke="#ddd" stroke-width="5" d="M-38 -16V15M29 -16V15"/><text x="-3" y="7">P1</text></g>`:['Near side','Drive','Far side'].map((k,i)=>`<g role="button" tabindex="0" class="hit" aria-pressed="${sel===k}" data-run="spot" data-val="${k}" transform="translate(${[135,475,641][i]},440)"><rect x="-71" y="-21" width="142" height="42" rx="9" fill="${sel===k?'#af4826':'#152431'}" stroke="#ced6dc"/><text y="7">${k}</text></g>`).join('')}
  <g transform="translate(708 54)"><rect x="-65" y="-28" width="130" height="55" rx="8" fill="#162835"/>

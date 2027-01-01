@@ -4,9 +4,14 @@ const assert=require('node:assert/strict');
 const H=(await import('../dist/core/incident.mjs')).simulator();
 const act=(s,kind,props={})=>H.act(s,{kind,...props});
 const wait=(s,ticks)=>act(s,'wait',{ticks});
-const task=(s,crew,task,num=1,limit=1,report=1)=>act(s,'order',{crew,task,num,limit,report});
-function arrived(cfg={},mentor=true,park='Near side'){
- const s=H.create(cfg,mentor);act(s,'mobile',{checked:true});act(s,'arrive',{park});return s
+const task=(s,crew,task,num=1,limit=1,report=1)=>act(s,'order',{crew,task,num,limit,report,...(task==='search'?{entry:true}:{})});
+const haul={type:'SITREP',rank:'Station Officer',surname:'Taylor',height:'One storey',area:'12 by 8 metres',use:'Residential',location:'Rear',equipment:'No lines working',mode:'Defensive'};
+function arrived(cfg={},mentor=true,park='Near side',power=false){
+ const s=H.create(cfg,mentor);
+ if(power)act(s,'resources',{Power:true,PowerReason:'Network isolation'});
+ act(s,'mobile',{vehicle:'Pump',ppe:'Structural',gear:'Camera',skills:'Driver and BA',access:'Cross street'});
+ act(s,'arrive',{park,reason:'Protect the approach',call:'House fire, Kōwhai Rise',plans:'Mapped water',brief:'Check people and access'});
+ return s
 }
 function same(s,initial=true){
  const copy=H.replay(s.cfg,initial,JSON.parse(JSON.stringify(s.inputs)));
@@ -52,33 +57,38 @@ act(late,'repark',{park:'Far side'});assert.equal(late.nextSupport,48);
 let severe={level:'Hard',age:'10 min',fuel:'High',crew:'Officer + 5',door:'Open'};
 let hard=arrived(severe);wait(hard,130);
 assert(hard.failed);assert(!hard.incident,'no Mayday without deployment');
-let search=arrived(severe);task(search,1,'control');wait(search,10);
+let search=arrived(severe);act(search,'cabBrief',{donned:true,started:true});task(search,1,'control');wait(search,10);
 task(search,1,'search',3,3);assert.equal(search.crew[1].job.task,'standby','cover cannot deploy itself');
 task(search,4,'search',3,3);wait(search,24);assert(search.incident,'hard mode mayday from real team');
-wait(search,3);same(search);act(search,'emergency');wait(search,12);
-task(search,2,'rescue',3,3);wait(search,16);assert(!search.incident);act(search,'account');assert(search.office.accounted);same(search);
+wait(search,3);same(search);act(search,'emergency',{step:'ack'});assert.equal(search.mayday.actions.notify,undefined);wait(search,12);
+task(search,2,'rescue',3,3);wait(search,16);assert(!search.incident);act(search,'account');assert(search.office.accounted);assert(search.mayday,'accounting alone cannot conclude Mayday operations');same(search);
 let rescue=arrived({people:'Missing at rear',crew:'Officer + 5',origin:'Lounge',door:'Shut'});
-task(rescue,1,'control');wait(rescue,10);task(rescue,4,'search',3,3);wait(rescue,24);
+act(rescue,'cabBrief',{donned:true,started:true});task(rescue,1,'control');wait(rescue,10);task(rescue,4,'search',3,3);wait(rescue,24);
 assert.equal(rescue.people,'With ambulance');assert(!rescue.inside);
 const p=arrived();act(p,'radio',{type:'SITREP',flame:'No flame reported',life:'Everyone accounted for',message:'Initial report.'});
-assert(p.feedback.at(-1).kind==='fix');act(p,'radio',{type:'SITREP',flame:'Unconfirmed',life:'Not confirmed',message:'Update.'});
+assert(p.feedback.at(-1).kind==='fix');act(p,'radio',{...haul,flame:'Unconfirmed',life:'Not confirmed',message:'Update.'});
 assert(p.habits['Situation report'].good.helped);
 const noHelp=H.replay(p.cfg,false,p.inputs);assert(noHelp.feedback.every(f=>!f.shown));
 assert.deepEqual(noHelp.rooms,p.rooms);assert.deepEqual(noHelp.log,p.log);
 act(p,'close',{owner:'',handover:''});assert(H.gaps(p).some(g=>g[1]==='Fire control'));same(p);
 // Complete the whole job, with concurrent tasks, before relying on a safe-state check.
-const good=arrived({level:'Medium'});
+const good=arrived({level:'Medium'},true,'Near side',true);
+act(good,'cabBrief',{brief:'Driver water, pair exterior delivery',limits:'Outside',regroup:'Front'});
+act(good,'command',{ic:'SO Taylor',icp:'Pump',comms:'FireCom and IGC',lines:'Crews report changes to IC'});
 act(good,'radio',{type:'Arrival',message:'Voice update at Kōwhai Rise.'});
 task(good,0,'supply');task(good,1,'attack',3);
-act(good,'plan',{message:'Verify residents and protect the neighbouring house.'});
+act(good,'plan',{priority:'Life risk',risk:'No entry',aim:'Confirm life safety',strategy:'External',mode:'Defensive',tactics:'Exterior line',tasks:'First crew S3',message:'Verify residents and protect the neighbouring house.'});
 for(const num of [2,3,4,1])act(good,'walk',{num});
+act(good,'radio',{...haul,equipment:'Exterior delivery S3'});
 assert(!H.isBurning(good));
 task(good,1,'verify');wait(good,10);
 task(good,1,'cordon');task(good,2,'isolate',4);wait(good,18);
 task(good,2,'heat');wait(good,15);
-act(good,'account');act(good,'radio',{type:'SITREP',message:'Crews, conditions and remaining work reported.'});
-act(good,'review',{message:'Reassessed current hazards, working limits and people.'});
-act(good,'close',{owner:'Relieving officer',handover:'Responsibility accepted for residual controls.',evidence:true,welfare:true});
+for(const num of [2,3,4,1])act(good,'walk',{num});
+act(good,'account');act(good,'radio',{...haul,message:'Crews, conditions and remaining work reported.'});
+act(good,'review',{passed:true,verified:true,message:'Reassessed current hazards, working limits and people.'});
+act(good,'closing',{status:'Stop',message:'Control and teams confirmed, site arrangements in place.'});
+act(good,'close',{owner:'Occupier',handover:'Responsibility accepted for residual controls.',evidence:true,welfare:true,decon:true,kit:true,ready:'Ready',followupNote:'Officer to review access.'});
 assert.deepEqual(H.gaps(good),[]);same(good);
 let cases=0;
 for(const origin of H.rooms.slice(0,4))for(const door of ['Open','Ajar','Shut'])for(const pane of ['Open','Closed'])for(const wind of ['N','S','E','W'])for(const fuel of ['Low','Typical','High']){

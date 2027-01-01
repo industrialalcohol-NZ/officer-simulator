@@ -1,4 +1,4 @@
-# First Due 3.8 · Maintenance and model notes
+# First Due 4.0 · Maintenance and model notes
 
 ## Module boundaries
 
@@ -28,7 +28,7 @@ The controller takes ten-second steps. Each step applies scheduled changes, reso
 1. Confirm the current policy and effective date with an authorised instructor. Record the source and revision in `workflows/FENZ/practice.mjs`. The included reference labels identify training material. None is a guarantee of currency.
 2. For a wording change edit the appropriate form label, reminder or signal. For a handover checkbox add a key and label to `checks` plus a matching row in `rules`. Each row specifies evidence ID, phase, label, expected action, reference key, priority and dependencies. The exported `additional` rule demonstrates a complete extra check. It is an exercise variation.
 3. For new evidence calculations edit `evaluate.mjs`. Report logic is in `radio.mjs`. Check the raw event can supply that evidence. Use a new action if a genuinely new crew capability is required. Never infer a fact from the absence of a report. Prompt timing is a teaching choice in seconds, with ten-second resolution. Review triggers are in `invalidatesReview`.
-4. Increment the practice revision. Run all three suites and review a recorded run with both checklists. The change should leave heat, flow and spread untouched for the same delivered inputs. A rubric can assess only what was recorded. A new checkbox appears outstanding on old runs by design.
+4. Increment the practice revision. Run all suites in the README and review a recorded run with both checklists. The change should leave heat, flow and spread untouched for the same delivered inputs. A rubric can assess only what was recorded. A new checkbox appears outstanding on old runs by design.
 
 ## Adding a map, scenario or branch
 
@@ -41,6 +41,16 @@ Edit `equipment/catalogue.mjs` for tank size, pump capacity, pressure choices, h
 A record contains starting settings, seed, initial mentor setting, workflow snapshot, component revisions and ordered input events. Playback runs the controller again. Movement and clock changes are included. Consecutive waits are compressed without skipping an interrupt. The two comparison traces share the same start time and initial conditions. The shorter trace ends at its own handover. Changing the assessment in the debrief evaluates recorded final evidence without changing the incident or original result.
 
 Increment the affected revision whenever behaviour or data changes. The compatibility check refuses simulation revisions that would silently reinterpret a run. Preserve earlier code through Git and keep an old player available when publishing incompatible changes, as with v2. The manifest records revisions but does not fetch old executable code. An instructor can still inspect the exported text independently. Replay is deterministic within a compatible runtime. Bit-for-bit equivalence across JavaScript engines is not guaranteed.
+
+## Command workflow 2.0
+
+- `workflows/FENZ/practice.mjs` holds timing in seconds, change triggers, practice checks and illustrative response data. `reporting.mjs` runs on incident ticks. Only a non-empty SITREP resets the timer. Timing, completeness and consistency are separate. A full structured report establishes the picture. A shorter report can acknowledge changed information. Unstructured speech and factual accuracy beyond the simulated observations require instructor review.
+- The standard 5/30-minute practice setting follows [FENZ F5-03 §4.1, printed page 4](https://www.fireandemergency.nz/assets/Documents/Business-and-Landlords/Building-and-designing-for-fire-safety/F5-03-GD-FFO-on-radio-communications.pdf#page=7). The first clock starts at first sight, including time spent parking. An early update restarts the interval. Deadlines are inclusive. Mentor gives a one-minute cue and simulated FireCom asks once 30 seconds after a missed deadline. Those cue timings are local exercise choices.
+- MIPS suppresses routine traffic until a simulated request (IRG p. 75). Rural Level One is an optional vegetation setting using the 2018 handbook §5.2.1 hourly interval for follow-ups. The exercise keeps the initial five-minute window. Verify incident-specific settings with the current local instruction.
+- `command.mjs` records briefing, PFA, risk reviews, role acceptance, transfer, closing and individual Mayday actions. In the game the routine countdown freezes during a Mayday. Acknowledgement, rescue coordination, recovery, crew accountability, outcome notification and formal conclusion remain separate. This sequence, the simplified BA controls and monitor represented by a single line are practice abstractions.
+- `resources.mjs` treats additional alarms as illustrative minimum pump totals. Never infer actual notification recipients from these totals. K11 requests, attached units and arrival are tracked independently. The 4×4 choice delays the primary pump crew two minutes. Taking both vehicles records one shared crew. The second pump reports as 757. Tankers provide a common simplified feed. Ladders and external services track attendance only. Power requires a separate isolation check.
+- The browser stores local exercise inputs. Opening a completed 3.x record uses its stored checklist. Resuming or branching a 3.x record uses the revised workflow and can show gaps in newly separate actions. New runs retain independent scene physics and reporting state.
+- Short drills use narrative time jumps and self-review. The recurring clock applies to the two live fire simulations. Clinical handover remains separate from the medical FireCom report. The names, patient details, cross streets and callsigns are fictional exercise data.
 
 ## Physics and uncertainty
 

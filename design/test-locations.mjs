@@ -5,7 +5,7 @@ import {simulator} from '../dist/core/incident.mjs';
 const read=name=>readFileSync('dist/'+name,'utf8');
 const {view,calls,atTime}=Function(['icons.js','locations.js','incidents.js','engine.js'].map(read).join('\n')+
  '\nreturn {view:ResponseView,calls,atTime}')();
-const paths=new Set();
+const paths=new Set();let tested=0;
 function verifyImage(html,asset){
  const src=html.match(/<img src="([^"]+)"|<img class="[^"]+" src="([^"]+)"/);
  const path=src?.[1]||src?.[2];
@@ -27,6 +27,7 @@ for(const wild of [false,true]){
  for(const site of Object.keys(model.scene.maps)){
   for(const [start,light] of [['02:14','night'],['05:59','day'],['17:45','day'],['19:59','night'],['23:59','night']]){
    for(const [sky,glass] of Object.entries({Fine:'fine',Overcast:'cloud',Rain:'rain',Mist:'mist'})){
+    tested++;
     const s=model.create({site,start,sky});
     const show=state=>view.dispatch(state.phase,model.clock(state),state.wild,state.cfg.sky,
       state.site.address,state.log.at(-1).msg,'Listen','');
@@ -63,8 +64,9 @@ for(const [c,call] of calls.entries()){
   assert.match(html,/K1 · En route/);
   assert.match(html,/art\/cab-(rural|town)-(day|night)\.webp/);
  }
+ verifyImage(view.drill(2,call.id,atTime({c},2),true),call.id);
  for(let i=3;i<8;i++)verifyImage(render(i),call.id);
  for(let i=8;i<=10;i++)assert.equal(render(i),'');
 }
 assert.equal(paths.size,10);
-console.log('Passed station, cab, arrival and resume checks for 80 combinations and all five drills.');
+console.log('Passed station, cab, arrival and resume checks for '+tested+' combinations and all five drills.');

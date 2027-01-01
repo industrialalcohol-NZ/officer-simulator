@@ -36,6 +36,9 @@ export function scenario(wild=false){
   pressure:['Pump setting (kPa)',...catalogue.pressures.map(String)],
   water:['Hydrant','Reliable','Low flow','Unavailable'],
   support:['Second pump lag','1 min','4 min','8 min'],
+  approach:['Route','Clear','Main road closed'],
+  intelligence:['Caller update','No further details',...(wild?['Fire spreading']:['Working fire reported','Pot fire reported'])],
+  radio:['Radio conditions','Standard','MIPS',...(wild?['Rural Level One']:[])],
   access:['Side access','Both clear','Left gate locked','Drive blocked']
  };
  const defaults=Object.fromEntries(Object.entries(fields).map(([k,f])=>[k,f[1]]));
@@ -48,6 +51,8 @@ export function scenario(wild=false){
  }
  function dispatch(s){
   const life=s.inside?'A flatmate may still be in the rear bedroom.':s.people==='Outside'?'Caller reports everyone is clear.':'Occupants unconfirmed.';
+  if(s.ops)return ['771  757',wild?'Vegetation fire':'Structure fire',s.site.address,'XStr '+s.site.cross,
+   (wild?'Fire near the farm track. ':'Smoke from a single-storey house. ')+life].join('\n');
   return 'Exercise Pump One. '+s.site.address+'. '+(wild?'Vegetation fire reported near a farm access track. ':'Smoke reported at a single-storey house. ')+life+' Second pump assigned.';
  }
  return {wild,maps,fields,defaults,randomise,dispatch,revision:'1.0',id:wild?'vegetation':'residential'};

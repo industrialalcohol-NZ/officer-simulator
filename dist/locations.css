@@ -63,3 +63,11 @@
  .dispatch-view .wx{font-size:.84rem;padding:12px 0;column-gap:12px}
  .location-map{padding:10px}.location-map span{font-size:.88rem;padding:9px 12px}
 }
+
+/* Preserve dispatch order and line breaks at all viewport sizes. */
+.turnout-slip{display:grid;gap:.25rem;color:#e4edf6;overflow-wrap:anywhere;line-height:1.34}
+.turnout-slip span:first-child{color:#ffb18c;font-weight:700;letter-spacing:.075em;word-spacing:.36em}
+.turnout-slip span:nth-child(2){font-size:1.1rem;font-weight:bold}
+.turnout-slip span:nth-child(3){font-weight:700;color:#fff;font-size:clamp(1.19rem,2vw,1.54rem)}
+.turnout-slip span:nth-child(4){color:#becddd}
+.turnout-slip span:last-child{padding-top:.45rem}

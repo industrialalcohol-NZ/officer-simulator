@@ -102,7 +102,7 @@ export function frame(canvas,scene,obs,camera,t,art){
    for(let i=-15;i<12;i+=2)box(side*17,i,.15,1.98,0,1.4,'#917459','#887458');
    tree(side*16,-9,2.2);
   }
-  if(obs.neighbour)firefx(18.5,3,0,.8,.9,2);
+  if(obs.neighbour)firefx(site.exposureSector===2?-18.5:18.5,3,0,.8,.9,2);
   floor(-dx-1.1,-dz-1,dx+2,dz+1,'#30392166');
   const e=site.ceiling+.56,peak=e+(obs.level===2?.28:obs.level?1.05:1.75);
   for(const [i,nx,nz,L,D] of [[0,0,1,dx,dz],[1,-1,0,dz,dx],[2,0,-1,dx,dz],[3,1,0,dz,dx]]){
