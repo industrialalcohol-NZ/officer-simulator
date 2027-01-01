@@ -6,10 +6,12 @@ const read = path => readFileSync('dist/' + path, 'utf8');
 const files = ['icons.js', 'locations.js', 'maps/turnout.js', 'interface/turnout.js'];
 for (const [page, app] of [['index.html','app.js'], ['house.html','interface/exercise.mjs']]) {
   const html = read(page);
-  assert(html.includes('href="interface/turnout.css"'));
+  // When a cached copy exists, load matching versions of the new UI and its entry point.
+  const version = html.match(/href="interface\/turnout\.css(\?v=[\w.-]+)"/)?.[1];
+  assert(version);
   let last = -1;
   for(const source of [...files, app]) {
-    const position = html.indexOf('src="'+source+'"');
+    const position = html.indexOf('src="'+source+(source === 'icons.js' ? '' : version)+'"');
     assert(position > last, page+' must load '+source+' in order');
     last = position;
   }

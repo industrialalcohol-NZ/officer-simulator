@@ -17,7 +17,7 @@ function verifyImage(html,asset){
  }
 }
 for(const html of ['index.html','house.html','v2.html']){
- const doc=read(html);
+ const doc=read(html).replace(/\?v=[\w.-]+"/g,'"');
  assert(doc.includes('href="locations.css"'));
  assert(doc.includes('src="locations.js"'));
  assert(doc.indexOf('src="icons.js"')<doc.indexOf('src="locations.js"'));
