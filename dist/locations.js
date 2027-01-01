@@ -40,6 +40,12 @@ const ResponseView=(()=>{
     <img src="${cab}" width="834" height="468" alt="${description}" fetchpriority="high">
     <span class="windscreen" aria-hidden="true"></span></span>`;
  }
+ function stationHeader(clock,rural,header){
+  return `<div class="location-art turnout-bay" data-location="turnout">
+   ${picture('turnout',clock,rural)}
+   ${header}
+  </div>`;
+ }
  function dispatch(phase,clock,rural,sky,address,message,listen,conditions){
   const first=phase==='turnout';
   return `<section class="card dispatch-view" data-location="${phase}">
@@ -88,5 +94,5 @@ const ResponseView=(()=>{
   modal.querySelector('.map-choice b').textContent=spot;
   if(refocus)map.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
  }
- return {header,cover,dispatch,drill,mapPanel,updateMap};
+ return {header,cover,stationHeader,dispatch,drill,mapPanel,updateMap};
 })();

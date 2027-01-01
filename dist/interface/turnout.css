@@ -1,0 +1,185 @@
+/* The incoming call and the station controls share a screen on desktop.
+   The phone layout opens on the message, then flows into the station. */
+.turnout-layout {
+  display:grid;
+  grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+  gap:clamp(16px,2.1vw,29px);
+  align-items:start;
+}
+.turnout-station {min-width:0;scroll-margin-top:12px}
+.turnout-station:focus {outline:none}
+.turnout-bay {
+  display:grid;
+  align-items:end;
+  min-height:clamp(140px,13vw,178px);
+  border-radius:15px;
+  border:1px solid var(--line);
+  padding:42px 20px 16px;
+}
+.turnout-bay .station-view,
+.turnout-bay .station-view::before {position:absolute;inset:0;z-index:-1}
+.turnout-bay .bay-view {height:100%;object-position:center 46%}
+.turnout-bay .station-view::before {
+  content:"";z-index:1;
+  background:linear-gradient(180deg,transparent 6%,#0a101840 30%,#080d14ed 100%),
+             linear-gradient(90deg,#0b121cbf,transparent 72%);
+}
+.turnout-bay .location-bar,
+.turnout-bay .runhead {margin:0;flex-wrap:wrap;gap:12px;text-shadow:0 2px 5px #060d19}
+.turnout-bay .place-mark {display:none}
+.turnout-bay .timebox {font-size:1.04rem;background:#0b111ac7;border-radius:7px;padding:5px 9px}
+.turnout-bay .runtools .light {padding-inline:8px;background:#0b111ac7;border-radius:7px}
+.turnout-bay .timebox svg {display:none}
+.turnout-bay .runtools {gap:14px}
+.turnout-bay .mentog {background:#111922ed}
+.turnout-bay .light {color:#fff}
+.turnout-bay .runhead h1 {font-size:1.9rem;margin:4px 0 0}
+.turnout-bay .runcap {color:#ffb08a}
+.turnout-station .barline {margin:12px 0 0}
+.turnout-station .wx {justify-content:space-between;gap:6px 12px;padding:14px 3px}
+.turnout-brief {margin:14px 0 18px;color:#d5dde6}
+.turnout-station>.light {margin-top:6px}
+.turnout-screen {
+  --ink:#e5e1e9;
+  --highlight:#c5c0ff;
+  --paper:#131217;
+  --inset:clamp(18px,5vw,24px);
+  min-width:0;isolation:isolate;overflow:hidden;
+  font:400 1.045rem/1.67 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  letter-spacing:.035em;
+  background:var(--paper);color:var(--ink);
+  box-shadow:0 0 0 1px #373844,0 10px 32px #0002;
+  border-radius:15px;
+}
+.turnout-screen button {font-weight:inherit;letter-spacing:inherit}
+.turnout-screen button:focus-visible {outline-offset:-3px;outline-color:var(--highlight)}
+.turnout-status {
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:46px;padding:6px var(--inset);
+  background:#7f8183;color:white;font-weight:500;
+}
+.turnout-status small {
+  font-size:.78rem;line-height:1.4;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.turnout-tabs {display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #474550}
+.turnout-tabs button {color:#c7c3d0;min-height:49px;font-size:1.04em}
+.turnout-tabs button span {display:flex;position:relative;align-items:center;align-self:stretch}
+.turnout-tabs button[aria-selected=true] {color:var(--ink)}
+.turnout-tabs button[aria-selected=true] span::after {
+  content:"";position:absolute;bottom:-1px;left:0;right:0;
+  height:3px;background:var(--highlight);border-radius:3px 3px 0 0;
+}
+.turnout-copy {
+  padding:9px var(--inset) 14px;
+  overflow-wrap:anywhere;font-variant-numeric:tabular-nums;
+  min-height:calc(10.02em + 23px);
+}
+.turnout-units {white-space:pre-wrap}
+.turnout-copy .turnout-ref {
+  display:inline;padding:0;white-space:nowrap;line-height:inherit;
+  text-decoration:underline;text-decoration-color:#dedce3;text-underline-offset:4px;
+  color:#2aa4ff;
+}
+.turnout-copy .turnout-ref:focus-visible {outline-offset:2px}
+.turnout-note {font-size:.94rem;letter-spacing:.01em;color:#c2becd}
+.turnout-copy ul {padding:4px 0;margin:0;list-style:none}
+.turnout-copy li {display:flex;gap:10px;align-items:center;line-height:2}
+.turnout-copy li svg {color:var(--highlight)}
+.turnout-map {
+  display:block;position:relative;isolation:isolate;overflow:hidden;
+  background:#394f68;width:100%;height:clamp(250px,min(32vw,100svh - 550px),449px);
+}
+.turnout-streets {position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.turnout-pin {
+  display:block;position:absolute;left:50%;top:50%;transform:translate(-50%,-60%);
+  width:34px;height:34px;background:linear-gradient(#ff9e9d,#b13b4a);
+  border:2.5px solid #232a36;border-radius:50%;box-shadow:0 8px 9px #060f1c6b;
+}
+.turnout-pin::after {
+  content:"";position:absolute;left:50%;top:99%;transform:translateX(-50%);
+  border:5px solid transparent;border-top:7px solid #232a36;
+}
+.turnout-pin::before {
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:radial-gradient(circle at 50% 37%,#451b20 0 19%,transparent 21%),
+    linear-gradient(#451b20,#451b20) center 69%/2px 33% no-repeat;
+}
+.turnout-key,.turnout-expand {
+  display:flex;align-items:center;justify-content:center;position:absolute;
+}
+.turnout-key {
+  color:#f8faff;text-shadow:0 1px 4px #000,0 1px 10px #000;
+  font-size:.9rem;letter-spacing:0;gap:4px;left:12px;bottom:10px;
+}
+.turnout-expand {
+  background:#131217;color:#c5c0ff;bottom:7px;right:7px;min-width:66px;
+  min-height:42px;border-radius:50px;box-shadow:0 2px 7px #06121bad;
+}
+.turnout-tools {
+  display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr 1fr;
+  padding:11px 4px 9px;letter-spacing:0;
+}
+.turnout-tools button {
+  color:#97969d;flex-direction:column;gap:3px;
+  min-height:52px;font-size:.83rem;border-radius:8px;
+}
+.turnout-tools button[aria-pressed=true] {color:var(--highlight);font-size:1rem}
+.turnout-bell,.turnout-person {position:relative}
+.turnout-bell {color:#f6242d}
+.turnout-bell span,.turnout-person::after {
+  position:absolute;display:grid;place-items:center;border-radius:50%;
+}
+.turnout-bell span {
+  font-size:.78rem;line-height:1.2;top:-9px;right:-12px;
+  min-width:18px;height:18px;color:white;background:#e82029;
+}
+.turnout-person::after {content:"";right:-2px;bottom:1px;width:11px;height:11px;background:#93cb44}
+@media(hover:hover) {
+  .turnout-tabs button:hover,.turnout-tools button:hover {background:#24232c;color:#edebff}
+  .turnout-map:hover .turnout-expand {color:white;background:#2b2942}
+  .turnout-ref:hover {color:#7dcbff}
+}
+@media(min-width:841px) and (max-width:1080px) {
+  .turnout-bay .location-bar {display:grid;grid-template-columns:1fr auto}
+  .turnout-bay .runtools {grid-column:1/-1;margin-left:0;justify-content:space-between}
+}
+@media(max-width:840px) {
+  .turnout-layout {grid-template-columns:minmax(0,1fr);gap:18px}
+  .turnout-screen {font-size:1rem}
+  .turnout-status {min-height:44px}
+  .turnout-tabs button {min-height:47px}
+  .turnout-map {height:clamp(296px,48svh,476px)}
+  .turnout-bay {padding:42px 16px 14px}
+  .turnout-bay .location-bar {row-gap:6px}
+}
+@media(max-width:720px) {
+  #work:has(.turnout-screen),.wrap.run.turnout-layout {width:100%;padding-top:0}
+  /* Keep the call at full size, then use the remaining phone height for the map.
+     A minimum map height lets the page scroll for large type and long reports. */
+  .turnout-screen {
+    display:grid;grid-template-columns:minmax(0,1fr);
+    grid-template-rows:auto auto auto 1fr auto;
+    min-height:min(100svh - 61px,880px);
+    border-radius:0;box-shadow:none;
+  }
+  .run .turnout-screen {min-height:min(100svh - 101px,880px)}
+  .turnout-station {padding-inline:14px}
+  .turnout-bay .location-bar .timebox {order:0;width:auto}
+  .turnout-screen .turnout-map {height:auto;min-height:clamp(180px,58vw,290px)}
+  .turnout-tools {padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  .turnout-layout .turnout-tools {padding-inline:max(4px,env(safe-area-inset-left))}
+}
+@media(max-width:355px) {
+  .turnout-tools button {font-size:.76rem}
+  .turnout-tools button[aria-pressed=true] {font-size:.92rem}
+  .turnout-screen {--inset:14px}
+}
+@media(max-height:500px) {
+  .turnout-map {height:clamp(255px,40vw,345px)}
+}
+.bodycopy .turnout-map {height:auto;aspect-ratio:1/1;border-radius:10px}
+.bodycopy .past p,.logbook p {white-space:pre-line}
+@media (max-width:500px) {
+  .turnout-streets text {font-size:12.5px}
+}

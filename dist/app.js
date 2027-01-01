@@ -1,5 +1,6 @@
 'use strict';
 const $=s=>document.querySelector(s), root=$('#main'),modal=$('#sheet');
+Turnout.bind(root);
 const KEY='firstDueNZ.1',defaults={selected:0,mode:'recall',active:null,history:[],last:{},speed:1};
 let state=defaults,stored=true;
 try{state={...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')};localStorage.setItem(KEY,JSON.stringify(state))}catch{stored=false}
@@ -53,7 +54,7 @@ function drawLobby(){
  <section class="hero" aria-label="Selected incident">
  ${ResponseView.cover('hero-art')}
  <div class="hero-content">
- <div class="eyebrow orange">${icon('radio',21)} On station · Turnout message</div>
+ <div class="eyebrow orange">${icon('radio',21)} On station · Scenario preview</div>
  <h2>${s.title}</h2>
  <div class="meta">${meta('clock',s.time)}${meta('appliance',turnoutLines(s)[0])}</div>
  <p>${s.place} · XStr ${turnoutLines(s)[3].slice(5)}<br>${s.dispatch}</p>
@@ -97,8 +98,8 @@ function left(a,q){
  ${ResponseView.drill(a.i,s.id,q.time,true)}
  <div class="update">
  <div class="infoheader"><span class="eyebrow ${a.i===7?'urgent':'orange'}">${icon(a.i===7?'haz':'radio',19)}${q.from}</span><span class="time">${q.time}</span></div>
- ${a.i===0?'<div class="turnout-slip">'+turnoutLines(s).map(t=>'<span>'+esc(t)+'</span>').join('')+'</div>':'<p class="lead">'+q.info+'</p>'}${q.extra?`<p class="extra">${q.extra}</p>`:''}
- <div class="mini">${listen('event','Read aloud') + (a.i?btn('timeline','Incident log','log','light'):btn('guide','Reference','book','light'))}</div></div></div>
+ <p class="lead">${q.info}</p>${q.extra?`<p class="extra">${q.extra}</p>`:''}
+ <div class="mini">${listen('event','Read aloud') + btn('timeline','Incident log','log','light')}</div></div></div>
  </aside>`
 }
 function field(a,q){
@@ -159,6 +160,22 @@ function right(a,q){
 }
 function exercise(){
  page='exercise';resetPage();let a=current(),q=question(a),s=calls[a.c];
+ if(a.i===0){
+  const callout=Turnout.render({lines:turnoutLines(s),started:a.started,time:q.time,kind:s.id});
+  const header=`<div class="runhead"><div>
+   <div class="runcap">${a.drill?'Single decision':'Stage 01 / '+phases.length} · ${modeName(a.mode)}</div>
+   <h1>On station</h1></div>
+   ${btn(a.drill?'backreview':'pause',a.drill?'End drill':'Pause',a.drill?'close':'pause','soft compact')}</div>`;
+  root.innerHTML=`<div class="wrap run turnout-layout">${callout}
+   <section class="turnout-station" tabindex="-1" aria-label="On station">
+    ${ResponseView.stationHeader(q.time,['crash','wild','spill'].includes(s.id),header)}
+    ${a.drill?'':rail(a)}
+    <p class="turnout-brief">${esc(q.extra)}</p>
+    ${right(a,q)}
+    ${btn('guide','Reference','book','light')}
+   </section></div>`;
+  return;
+ }
  root.innerHTML=`<div class="wrap run">
  <div class="runhead"><div><div class="runcap">${a.drill?'Single decision':`Stage ${pad(a.i+1)} / 11`} <span>·</span> ${modeName(a.mode)} <span>·</span> ${s.name}</div>
  <h1>${q.title}</h1><div class="address">${meta('pin',s.place)}</div></div>
@@ -358,7 +375,13 @@ document.addEventListener('click',ev=>{
  case 'delete':return confirmModal('Delete this debrief?','This removes the call and your notes from this browser.','Delete debrief',()=>{state.history=state.history.filter(h=>h!==reviewing);save();showLog()});
  case 'close':case 'cancel':return modal.close();
  case 'accept':{let fn=pending;modal.close();if(fn)fn();return}
- case 'timeline':return sheet('Incident log',logText(a));
+ case 'turnoutmap':{
+  const s=calls[a.c],lines=turnoutLines(s);
+  return sheet('Exercise map',`<div class="turnout-map">${turnoutMap(lines,s.id)}</div>
+    <p><b>${esc(lines[2])}</b><br>${esc(lines[3])}</p>
+    <p>Fictional layout for practice only.</p>`);
+ }
+ case 'timeline':return sheet('Incident log · '+Turnout.reference(a.started),logText(a,Math.max(1,a.i)));
  case 'reveal':d.shown=true;break;
  case 'compare':d.comparing=true;break;
  case 'look':slot=i;if(!d.views.includes(i))d.views.push(i);save();refreshDecision(false);document.querySelector('[data-do="look"][data-id="'+i+'"]')?.focus({preventScroll:true});return;

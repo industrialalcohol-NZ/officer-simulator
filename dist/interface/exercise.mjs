@@ -44,6 +44,7 @@ try{Object.assign(db,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{storage=
 db.cfg={...H.defaults,...db.cfg};
 let s=null,view=1,tab='crew',map=false,zoom=1,play=0,review=null,spot='Near side',tickTimer,noticeTimer,mic=null,voiceID='',coachOff=-1;
 let initialMentor=true,activeKey='',loose=null;
+Turnout.bind(root);
 const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
 function toast(t){$('#notice').textContent=t;$('#notice').className='on';clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>$('#notice').className='',4600)}
 function persist(){
@@ -154,11 +155,21 @@ function draw(){
  if(s.phase==='done')return finish();
  if(s.phase==='scene')return live();
  const first=s.phase==='turnout';
- const locationView=ResponseView.dispatch(s.phase,H.clock(s),s.wild,s.cfg.sky,
-  esc(s.site.address),esc(first?s.dispatch:s.ops.approach),b('read','Listen','sound','light'),weather());
- root.innerHTML=top()+`<div class="board">${locationView}
- <div><div id="mentorzone">${feedback()}</div>
- <form class="card prep" data-form="${first?'mobile':'arrive'}">${ops.prep(s,first)}</form></div></div>`;
+ const form=`<div id="mentorzone">${feedback()}</div>
+  <form class="card prep" data-form="${first?'mobile':'arrive'}">${ops.prep(s,first)}</form>`;
+ if(first){
+  const callout=Turnout.render({lines:s.dispatch.split('\n'),started:activeKey,time:s.cfg.start,
+   kind:wild?'wild':'home',crew:s.cfg.crew==='Officer + 5'?5:3,live:true});
+  root.innerHTML=`<div class="turnout-layout">${callout}
+   <section class="turnout-station" tabindex="-1" aria-label="On station">
+    ${ResponseView.stationHeader(H.clock(s),s.wild,top())}
+    <div class="wx">${weather()}</div>${form}
+   </section></div>`;
+ }else{
+  const view=ResponseView.dispatch(s.phase,H.clock(s),s.wild,s.cfg.sky,
+   esc(s.site.address),esc(s.ops.approach),b('read','Listen','sound','light'),weather());
+  root.innerHTML=top()+`<div class="board">${view}<div>${form}</div></div>`;
+ }
  for(const [name,value] of Object.entries(s.ops.draft||{})){
   const input=root.querySelector('.prep')?.elements.namedItem(name);
   if(input)input.value=value;
@@ -593,7 +604,7 @@ document.addEventListener('click',e=>{
   ResponseView.updateMap(modal,HouseArt.map(s,spot),spot);
   return;
  case 'read':return say(s.phase==='turnout'?s.dispatch:s.phase==='route'?s.ops.approach:s.log.at(-1).msg);
- case 'timeline':return panel('Incident log',logList(s.log.slice().reverse()));
+ case 'timeline':return panel('Incident log · '+Turnout.reference(activeKey),logList(s.log.slice().reverse()));
  case 'mentor':H.act(s,{kind:'mentor',on:!s.mentor});saveActive();coachOff=s.feedback.length-1;el.setAttribute('aria-pressed',s.mentor);$('#mentorzone').innerHTML=s.comms?ops.banner(s):'';return toast('Mentor '+(s.mentor?'on. Feedback follows your next decision.':'off. Review decisions at debrief.'));
  case 'hidecoach':coachOff=s.feedback.length-1;$('#mentorzone').innerHTML=s.comms?ops.banner(s):'';return;
  case 'walkmode':walking=!walking;map=false;view=s.place;return renderLive(true);
